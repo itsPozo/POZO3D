@@ -1,1 +1,24 @@
-POZO3D V6 — open index.html in Chrome or upload the contents to GitHub Pages. Includes all 101 exported projects. Images use public ArtStation CDN URLs with fallback; internet required. Private breakdowns remain external. No passwords included. Related-project thumbnails excluded. Two projects have no exported gallery images. CDN access and visual playback not verified in build environment.
+# POZO3D Website V8
+
+## Upload to GitHub Pages
+Extract this ZIP, then upload all extracted files to the root of the existing GitHub repository (not the ZIP itself or an enclosing folder). Replace the V7 files and commit. Keep the site published from the same branch and root.
+
+## V8
+- Preserves the fullscreen showreel, blue accents, seven homepage projects in the requested order, 39 professional and 62 personal projects.
+- Keeps all 428 image references from the portfolio export, existing video references, project descriptions and breakdown links. Protected breakdowns link to ArtStation rather than exposing private content.
+- Left-aligned cinematic project headings, responsive editorial still layouts, click-to-enlarge images, direct video links, and lazy image loading.
+- Target includes both "It's in the Bag" and "It's in the Bag: Unique" video references, plus the original iSpot listing. Coca-Cola's existing YouTube link was confirmed to list the matching commercial.
+- Cabinet of Curiosities uses a sourced Netflix promotional photograph of Guillermo del Toro beside the cabinet as the preferred hero, with a public editorial image and the original ArtStation stills as fallbacks. Promotional photography is attributed separately from John's project work.
+- Image gallery requests original/4k versions before falling back to the existing ArtStation large and medium URLs. Card thumbnails prioritize the known large URLs for faster loading. The availability and resolution of each remote URL depend on the source server.
+
+## Media status
+The ZIP does **not** contain downloaded or AI-upscaled gallery images. Direct CDN retrieval was blocked in the build environment, and the raw Target video was not available for frame extraction. All pre-existing portfolio images remain unmodified. The new promotional still is linked remotely, not embedded or locally verified; fallback images are retained. Browser launch was unavailable in the build environment; JavaScript syntax, project counts, relative local dependencies and ZIP integrity were checked. Live image and video playback still need verification on GitHub Pages.
+
+To use your own high-resolution files: put approved originals or extracted frames in `images/`, then specify their relative filenames in `media-overrides.js` by project ID and zero-based gallery index. No web server code is required.
+
+## Media references
+- Netflix: https://www.netflix.com/tr/title/80209229
+- Target: https://www.youtube.com/watch?v=v8eMVjmzGQo
+- Target Unique: https://www.youtube.com/watch?v=FJ23KZ_k2Zs
+- Target iSpot: https://www.ispot.tv/ad/Swt_/target-its-in-the-bag-song-by-raye
+- Coca-Cola: https://www.youtube.com/watch?v=CmkQ-TSqDsE
