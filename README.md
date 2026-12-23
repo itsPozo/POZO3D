@@ -22,3 +22,6 @@ To use your own high-resolution files: put approved originals or extracted frame
 - Target Unique: https://www.youtube.com/watch?v=FJ23KZ_k2Zs
 - Target iSpot: https://www.ispot.tv/ad/Swt_/target-its-in-the-bag-song-by-raye
 - Coca-Cola: https://www.youtube.com/watch?v=CmkQ-TSqDsE
+
+## V8.1 homepage fix
+The seven requested professional projects and the four personal highlights are now hard-coded in the homepage HTML, each with its own image, title and clickable project page. The homepage no longer relies on the archive/gallery JavaScript for project cards, and thumbnails have an independent fallback loader. The Work navigation link now scrolls to the featured work directly. Upload all V8.1 files, including homepage.js, and refresh the deployed website. External image availability is still dependent on the source CDN; the cards remain visible even if an image fails.
