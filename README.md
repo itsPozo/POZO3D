@@ -1,2 +1,4 @@
-# POZO3D
-Website
+# POZO3D — V1
+Upload index.html, style.css and script.js directly into the root of the POZO3D repository (not inside a folder). Commit to main. GitHub Pages will publish the site. Open index.html locally to preview; internet access is required for external media.
+
+V1 uses the public 2024 Vimeo reel and six YouTube videos linked from the original ArtStation portfolio. Six project cards use typographic placeholders until approved stills are supplied. External video playback and thumbnails depend on provider availability and embedding permissions. Project details link back to ArtStation. No private breakdown assets or résumé containing personal phone information are bundled. To add an approved public résumé, upload it as resume.pdf and add a link in the footer. Edit the projects array in script.js to update the gallery. No build tools or paid dependencies required.
