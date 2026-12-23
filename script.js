@@ -54,12 +54,12 @@ function sources(a,full=false){
 function loadImage(img,urls,fail=()=>{},defer=false){
  const candidates=[...new Set(urls.filter(Boolean))];let i=0;
  function next(){if(i>=candidates.length){img.onerror=null;img.onload=null;fail();return}img.src=candidates[i++]}
- img.onerror=next;img.onload=()=>{if(img.naturalWidth<320){next();return}img.classList.add('ready');img.closest('.project')?.classList.remove('no-media')};
+ img.onerror=next;img.onload=()=>{if(img.naturalWidth<320&&!img.src.includes('/images/project-covers/')){next();return}img.classList.add('ready');img.closest('.project')?.classList.remove('no-media')};
  if(defer&&'IntersectionObserver' in window){const io=new IntersectionObserver(entries=>{if(entries.some(e=>e.isIntersecting)){io.disconnect();next()}},{rootMargin:'350px'});io.observe(img)}else next();
 }
 function imageFor(p,img,full=false,defer=false){
- const promo=promos[p[3]],local=window.POZO_MEDIA?.[p[3]]?.hero;
- const urls=[local,...(promo?[promo.image,promo.fallback]:[]),...(p.media||[]).filter(a=>a.image).flatMap(a=>sources(a,full))];
+ const promo=promos[p[3]],local=window.POZO_MEDIA?.[p[3]]?.hero,cover=window.POZO_COVERS?.[p[3]];
+ const urls=[local,cover,window.POZO_COVER_FALLBACKS?.[p[3]],...(promo?[promo.image,promo.fallback]:[]),...(p.media||[]).filter(a=>a.image).flatMap(a=>sources(a,full))];
  if(p[4])urls.push(...['maxresdefault','sddefault','hqdefault'].map(q=>'https://i.ytimg.com/vi/'+p[4]+'/'+q+'.jpg'));
  loadImage(img,urls,()=>img.remove(),defer)
 }
@@ -77,9 +77,27 @@ function projectPage(){
  const hero=el('div','','project-hero');const img=new Image();img.alt=p[0];hero.append(img);img.decoding='async';imageFor(p,img,true);const overlay=el('div','','hero-overlay');const years={XgY5Nl:'2023',Ze8x20:'2022',L4eVkA:'2024',aon4rJ:'2024'};const year=years[p[3]]||'';overlay.append(el('p',[p[1],year].filter(Boolean).join(' / '),'eyebrow'),el('h1',p[3]==='aon4rJ'?'SHŌGUN.':p[0]));hero.append(overlay);if(promos[p[3]]){const attribution=el('a',promos[p[3]].label,'promo-credit');attribution.hidden=true;img.addEventListener('load',()=>{attribution.hidden=![promos[p[3]].image,promos[p[3]].fallback].includes(img.src)||img.naturalWidth<320;});attribution.href=promos[p[3]].page;attribution.target='_blank';attribution.rel='noopener';hero.append(attribution);}root.append(hero);
  const body=el('div','','project-body');root.append(body);if(!personalWork){const credits=el('div','','credits');for(const [label,value] of [['Studio',p[1]],['Production',p[2]==='Film'?'Film & Television':p[2]],['Role',p[3]==='L4eVkA'?'Lighting':'CG Artist'],['Release',year]]){if(!value)continue;const cell=el('div');cell.append(el('small',label),el('strong',value));credits.append(cell)}body.append(credits);}
  const heading=t=>{const h=el('h2',t);h.append(el('span','.'));return h};body.append(heading('THE PROJECT'));if(p[5]){const desc=el('p','','detail-text');appendLinkedText(desc,p[5]);body.append(desc);}
- const videos=extrasById[p[3]]||[...new Set((p.media||[]).filter(a=>a.video).map(a=>a.video))].map(url=>[url,p[0]]);
+ const modelEntries=(p.media||[]).filter(a=>a.video?.includes('sketchfab.com/models/'));
+ const seenModels=new Set();
+ const models=modelEntries.filter(a=>{if(seenModels.has(a.video))return false;seenModels.add(a.video);return true}).map((a,i)=>[a.video,a.caption||p[0]+(modelEntries.length>1?' — model '+(i+1):'')]);
+ const otherMedia=(p.media||[]).filter(a=>a.video&&!a.video.includes('sketchfab.com/models/'));
+ const videos=extrasById[p[3]]||[...new Set(otherMedia.map(a=>a.video))].map(url=>[url,p[0]]);
  if(p[4]&&!videos.length)videos.push(['https://www.youtube-nocookie.com/embed/'+p[4],p[0]]);
- if(videos.length){const mediaSection=el('section','','films');body.append(heading('WATCH'),mediaSection);for(const [url,label] of videos){const block=el('div','','film-block');const f=el('iframe','','player');f.src=url;f.title=label;f.allow='autoplay; fullscreen; picture-in-picture; encrypted-media';f.allowFullscreen=true;f.loading='lazy';block.append(f);const videoLink=el('a',label+' ↗','media-link');try{const u=new URL(url);videoLink.href=u.hostname.includes('youtube')?'https://www.youtube.com/watch?v='+u.pathname.split('/').pop()+(u.searchParams.has('start')?'&t='+u.searchParams.get('start')+'s':''):url}catch{videoLink.href=url}videoLink.target='_blank';videoLink.rel='noopener';block.append(videoLink);mediaSection.append(block)}}
+ function renderMedia(entries,isModel){
+   if(!entries.length)return;
+   const mediaSection=el('section','','films');
+   body.append(heading(isModel?(entries.length>1?'INTERACTIVE 3D MODELS':'INTERACTIVE 3D MODEL'):'WATCH'),mediaSection);
+   for(const [url,label] of entries){
+     const block=el('div','','film-block');const f=el('iframe','','player');f.src=url;f.title=label;
+     f.allow='autoplay; fullscreen; picture-in-picture; encrypted-media; xr-spatial-tracking';f.allowFullscreen=true;f.loading='lazy';block.append(f);
+     const videoLink=el('a',isModel?label+' — Open in Sketchfab ↗':label+' ↗','media-link');
+     try{const u=new URL(url);
+       videoLink.href=isModel?url.replace(/\/embed\/?(?:\?.*)?$/,''):u.hostname.includes('youtube')?'https://www.youtube.com/watch?v='+u.pathname.split('/').pop()+(u.searchParams.has('start')?'&t='+u.searchParams.get('start')+'s':''):url;
+     }catch{videoLink.href=url}
+     videoLink.target='_blank';videoLink.rel='noopener';block.append(videoLink);mediaSection.append(block);
+   }
+ }
+ renderMedia(videos,false);renderMedia(models,true);
  const gallery=el('div','','project-gallery');const assets=(p.media||[]).filter(a=>a.image);const pending=[];
  if(assets.length){body.append(heading(personalWork?'PROJECT GALLERY':'PRODUCTION STILLS'),gallery);for(const [index,a] of assets.entries()){
    const fig=el('figure');const zoom=el('button','','gallery-zoom');zoom.type='button';zoom.setAttribute('aria-label','View still '+(index+1)+' at full size');
@@ -89,7 +107,7 @@ function projectPage(){
    zoom.onclick=()=>{content.replaceChildren();const full=new Image();full.alt=im.alt;full.className='lightbox-image';content.append(full);const view=el('a','Open source image ↗','outline');view.href=im.currentSrc||im.src;view.target='_blank';view.rel='noopener';content.append(view);loadImage(full,[local,...sources(a,true),im.currentSrc||im.src],()=>{full.remove()});dialog.showModal()};
  }pending.forEach(fn=>fn())}
  if(p[3]==='EYzZmq'){const spot=el('a','Watch the original spot on iSpot ↗','outline');spot.href='https://www.ispot.tv/ad/Swt_/target-its-in-the-bag-song-by-raye';spot.target='_blank';spot.rel='noopener';body.append(spot)}
- const original=el('a','View original project ↗','outline');original.href=link(p);original.target='_blank';original.rel='noopener';body.append(original);for(const url of p.breakdowns||[]){const a=el('a',p.private?'🔒 View technical breakdown ↗':'View technical breakdown ↗','outline');a.href=url;a.target='_blank';a.rel='noopener';body.append(a)}
+ const original=el('a',['WXoO8J','9NYbGW','oAvaZw'].includes(p[3])?'Watch original project on ArtStation ↗':'View original project ↗','outline');original.href=link(p);original.target='_blank';original.rel='noopener';body.append(original);for(const url of p.breakdowns||[]){const a=el('a',p.private?'🔒 View technical breakdown ↗':'View technical breakdown ↗','outline');a.href=url;a.target='_blank';a.rel='noopener';body.append(a)}
  const list=personalWork?personal:professional,next=list[(list.indexOf(p)+1)%list.length];const n=el('a','','next-project');n.href='project.html?id='+encodeURIComponent(key(next));const ni=new Image();ni.alt='';n.append(ni,el('div','NEXT PROJECT / '+next[0]+' ↗'));body.append(n);imageFor(next,ni,false,true)
 }
 function render(grid,list,home=false){const items=list.map((p,i)=>card(p,home&&[0,6].includes(i)));grid.replaceChildren(...items.map(x=>x[0]));items.forEach(x=>x[1]());if(!items.length)grid.append(Object.assign(document.createElement('p'),{textContent:'No matching projects.'}));if('IntersectionObserver'in window&&!matchMedia('(prefers-reduced-motion: reduce)').matches){const observer=new IntersectionObserver(entries=>entries.forEach(e=>{if(e.isIntersecting){e.target.classList.add('visible');observer.unobserve(e.target)}}),{threshold:.08});grid.querySelectorAll('.project').forEach(c=>{c.classList.add('reveal');observer.observe(c)})}}

@@ -3,7 +3,10 @@
 document.querySelectorAll('.home-card').forEach(card=>{
   const img=card.querySelector('img');if(!img)return;
   let sources=[];try{sources=JSON.parse(card.dataset.imageSources||'[]')}catch{}
-  const override=window.POZO_MEDIA?.[card.dataset.projectId]?.hero;
+  const id=card.dataset.projectId;
+  const personalCover=img.getAttribute('src')?.includes('/project-covers/');
+  const override=window.POZO_MEDIA?.[id]?.hero||(personalCover?window.POZO_COVERS?.[id]:null);
+  if(personalCover)sources=[window.POZO_COVERS?.[id],window.POZO_COVER_FALLBACKS?.[id],...sources].filter(Boolean);
   const queue=[...new Set([override,...sources].filter(Boolean))];
   let index=queue.indexOf(img.getAttribute('src'));
   function markReady(){if(img.naturalWidth>=320){img.classList.remove('failed');return;}next()}
