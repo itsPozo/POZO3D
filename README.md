@@ -25,3 +25,12 @@ To use your own high-resolution files: put approved originals or extracted frame
 
 ## V8.1 homepage fix
 The seven requested professional projects and the four personal highlights are now hard-coded in the homepage HTML, each with its own image, title and clickable project page. The homepage no longer relies on the archive/gallery JavaScript for project cards, and thumbnails have an independent fallback loader. The Work navigation link now scrolls to the featured work directly. Upload all V8.1 files, including homepage.js, and refresh the deployed website. External image availability is still dependent on the source CDN; the cards remain visible even if an image fails.
+
+## V8.2 personal project page cleanup
+Personal project pages no longer display the Studio / Production / Role credits strip. Professional project credits, all homepage features, galleries, and links remain unchanged.
+
+## V8.3 About section
+Updated the biography to highlight over ten years of experience, artist team leadership and production pipeline setup experience at Synthesis AI. All other features and project content are unchanged.
+
+## V8.4 homepage production covers
+All seven professional homepage cards now use locally bundled, visually verified production cover images. They are in images/homepage/ and load from your GitHub Pages site without an external image server. The selected Netflix publicity image shows Guillermo del Toro beside the cabinet; the others are original video thumbnails. Five downloads are 1280x720, Netflix is 912x513, and Target is 640x480 (letterboxed; the 16:9 card crops the bars). These are unmodified source files, not AI-enhanced images. Wide feature cards now use 16:9 to preserve title artwork. Replace any image with an approved still of the same filename to update that homepage card without modifying code. See images/homepage/SOURCES.md for credits. All individual project galleries and personal work retain their V8.3 image and video references; those still depend on external sources.

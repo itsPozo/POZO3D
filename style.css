@@ -51,3 +51,7 @@ dialog .close{position:sticky;top:0;z-index:3;background:#111d;border-radius:24p
 .home-card .meta strong{overflow-wrap:anywhere;}
 #work{scroll-margin-top:24px}
 @media(max-width:650px){.home-featured .featured .thumb{aspect-ratio:16/9}}
+
+/* V8.4: retain the complete title artwork on both full-width feature covers. */
+.home-featured .home-card.featured .thumb{aspect-ratio:16/9}
+.home-featured .home-card .thumb img{object-position:center center}
