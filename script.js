@@ -24,6 +24,29 @@ const imported=window.PORTFOLIO||[];
 const oldProfessional=[...professional];
 professional.length=0; personal.length=0;
 for(const d of imported){const isPersonal=d.kind==='personal';const old=oldProfessional.find(p=>p[3]===d.id)||oldProfessional.find(p=>slug(p[0])===slug(d.title));const p=[d.title,isPersonal?'Personal work':(old?.[1]||d.studio||''),isPersonal?'Personal':(old?.[2]||d.category||'Other'),d.id,old?.[4]||'',d.description||old?.[5]||'',false];p.media=d.assets;p.private=d.private;p.breakdowns=d.breakdowns;(isPersonal?personal:professional).push(p);}
+// V14 — studio filter aliases are derived from existing portfolio credits and résumé entries.
+const studioCredits={
+  '58GyOJ':'The Mill Chicago','k4d6Z0':'The Mill Chicago','4bxro8':'The Mill Chicago',
+  'e0XwmG':'The Mill Chicago','PmVvGB':'The Mill Chicago','baxePn':'The Mill Chicago',
+  'WXoO8J':'Museum of Science Fiction','ob4xN4':'BUCK','oAvaZw':'Rock Paper Reality',
+  '6ao42O':'Hogarth Worldwide / Apple','oLG1m':'Hogarth Worldwide / Apple','lVbW5e':'Hogarth Worldwide / Apple',
+  'L4eVkA':'Magnit / Apple'
+};
+for(const p of professional){if(studioCredits[p[3]])p[1]=studioCredits[p[3]];}
+const preferredIds=['XgY5Nl','Ze8x20','BavPq9','EYzZmq','QxWeqr','L4eVkA','aon4rJ'];
+const featuredRank=new Map(preferredIds.map((id,i)=>[id,i]));
+professional.sort((a,b)=>(featuredRank.get(a[3])??preferredIds.length)-(featuredRank.get(b[3])??preferredIds.length));
+const protectedIds=new Set(['L4eVkA','mODmEY','ob4xN4']);
+function studioTags(p){
+ const s=p[1]||'';
+ const tags=new Set(s.split(' / ').map(t=>t.trim()).filter(Boolean));
+ if(s.startsWith('The Mill'))tags.add('The Mill');
+ if(s.startsWith('Framestore'))tags.add('Framestore');
+ // Apple is a client on the XYZ and BUCK projects, as established in the project descriptions.
+ if(['mODmEY','ob4xN4'].includes(p[3]))tags.add('Apple');
+ return [...tags];
+}
+function lockMark(){const icon=document.createElement('span');icon.className='project-lock';icon.setAttribute('role','img');icon.setAttribute('aria-label','Password-protected breakdown');icon.title='Password-protected breakdown';return icon;}
 const featured=["XgY5Nl","Ze8x20","BavPq9","EYzZmq","QxWeqr","L4eVkA","aon4rJ"].map(id=>professional.find(p=>p[3]===id)).filter(Boolean);
 const dialog=document.querySelector('#detail'), content=document.querySelector('#detail-content');
 const album=p=>`https://pozo3d.artstation.com/albums/${p[2]==='Personal'?'10619601':'12967163'}`;
@@ -64,7 +87,7 @@ function imageFor(p,img,full=false,defer=false){
  loadImage(img,urls,()=>img.remove(),defer)
 }
 function card(p,wide=false){
- const a=document.createElement('a');a.className='project no-media'+(wide?' featured':'');a.href='project.html?id='+encodeURIComponent(key(p));const thumb=document.createElement('div');thumb.className='thumb';const fallback=document.createElement('div');fallback.className='fallback';fallback.textContent=p[0];const small=document.createElement('small');small.textContent='EXPLORE PROJECT ↗';fallback.append(small);thumb.append(fallback);const img=new Image();img.alt='';img.decoding='async';thumb.append(img);a.append(thumb);const meta=document.createElement('div');meta.className='meta';const title=document.createElement('strong');title.textContent=p[0];const studio=document.createElement('small');studio.textContent=p[1];meta.append(title,studio);a.append(meta);return [a,()=>imageFor(p,img,false,true)];
+ const a=document.createElement('a');a.className='project no-media'+(wide?' featured':'');a.href='project.html?id='+encodeURIComponent(key(p));const thumb=document.createElement('div');thumb.className='thumb';const fallback=document.createElement('div');fallback.className='fallback';fallback.textContent='View project ↗';thumb.append(fallback);const img=new Image();img.alt='';img.decoding='async';thumb.append(img);a.append(thumb);const meta=document.createElement('div');meta.className='meta';const title=document.createElement('strong');title.textContent=p[0];if(protectedIds.has(p[3]))title.append(lockMark());const studio=document.createElement('small');studio.textContent=p[2]==='Personal'?'':p[1];meta.append(title);if(studio.textContent)meta.append(studio);a.append(meta);return [a,()=>imageFor(p,img,false,true)];
 }
 const breakdowns={EYzZmq:'https://pozo3d.artstation.com/pages/target-tv-spot-its-in-the-bag',QxWeqr:'https://pozo3d.artstation.com/pages/googlebook-is-here',VJxKON:'https://pozo3d.artstation.com/pages/all-new-coca-cola-spiced--nah-its','5v65Dz':'https://pozo3d.artstation.com/pages/find-your-aesthetic--pinterest--its-possible',XgY5Nl:'https://pozo3d.artstation.com/pages/destiny-2-the-final-shape--reveal-trailer-breakdown'};
 const key=p=>p[3]||slug(p[0]);
@@ -82,8 +105,8 @@ function projectPage(){
  if(bd?.locked&&!personalWork){
    body.className='project-body project-body--locked';const actions=el('div','','project-breakdown-actions');const b=el('a','🔒 View breakdown →','outline breakdown-cta');b.href=breakdownHref();actions.append(b);body.append(actions);return;
  }
- if(!personalWork){const credits=el('div','','credits');for(const [label,value] of [['Studio',p[1]],['Production',p[2]==='Film'?'Film & Television':p[2]],['Role',p[3]==='L4eVkA'?'Lighting':'CG Artist'],['Release',year]]){if(!value)continue;const cell=el('div');cell.append(el('small',label),el('strong',value));credits.append(cell)}body.append(credits);}
- const heading=t=>{const h=el('h2',t);h.append(el('span','.'));return h};body.append(heading('THE PROJECT'));if(p[5]){const desc=el('p','','detail-text');appendLinkedText(desc,p[5]);body.append(desc);}
+ if(!personalWork){const credits=el('div','','credits');for(const [label,value] of [['Studio',p[1]],['Production',p[2]==='Film'?'Film & Television':p[2]],['Role',p[3]==='L4eVkA'?'Lighting':''],['Release',year]]){if(!value)continue;const cell=el('div');cell.append(el('small',label),el('strong',value));credits.append(cell)}body.append(credits);}
+ const heading=t=>{const h=el('h2',t);h.append(el('span','.'));return h};if(p[5]){body.append(heading('THE PROJECT'));const desc=el('p','','detail-text');appendLinkedText(desc,p[5]);body.append(desc);}
  if(bd&&!personalWork){const actions=el('div','','project-breakdown-actions');const b=el('a','View project breakdown →','outline breakdown-cta');b.href=breakdownHref();actions.append(b);body.append(actions);}
  const modelEntries=(p.media||[]).filter(a=>a.video?.includes('sketchfab.com/models/'));
  const seenModels=new Set();
@@ -136,6 +159,46 @@ function projectPage(){
 }
 function render(grid,list,home=false){const items=list.map((p,i)=>card(p,home&&[0,6].includes(i)));grid.replaceChildren(...items.map(x=>x[0]));items.forEach(x=>x[1]());if(!items.length)grid.append(Object.assign(document.createElement('p'),{textContent:'No matching projects.'}));if('IntersectionObserver'in window&&!matchMedia('(prefers-reduced-motion: reduce)').matches){const observer=new IntersectionObserver(entries=>entries.forEach(e=>{if(e.isIntersecting){e.target.classList.add('visible');observer.unobserve(e.target)}}),{threshold:.08});grid.querySelectorAll('.project').forEach(c=>{c.classList.add('reveal');observer.observe(c)})}}
 const grid=document.querySelector('#projects'),kind=document.body.dataset.gallery;
-if(document.querySelector('#project-page')){projectPage()}else if(kind){const list=kind==='personal'?personal:professional;render(grid,list);const filters=document.querySelector('#filters');const search=document.createElement('input');search.type='search';search.placeholder='Search projects';search.setAttribute('aria-label','Search projects');filters.append(search);let category='All';const refresh=()=>render(grid,list.filter(p=>(category==='All'||p[2]===category)&&p.join(' ').toLowerCase().includes(search.value.toLowerCase())));search.oninput=refresh;for(const cat of ['All',...new Set(list.map(p=>p[2]))]){if(cat==='Personal')continue;const b=document.createElement('button');b.textContent=cat;b.setAttribute('aria-pressed',String(cat==='All'));b.onclick=()=>{category=cat;filters.querySelectorAll('button').forEach(x=>x.setAttribute('aria-pressed',String(x===b)));refresh()};filters.append(b)}}else{/* Homepage project cards are rendered in index.html. */}
+if(document.querySelector('#project-page')){
+ projectPage();
+}else if(kind){
+ const list=kind==='personal'?personal:professional;
+ const filters=document.querySelector('#filters'),search=document.createElement('input');
+ search.type='search';search.placeholder='Search projects';search.setAttribute('aria-label','Search projects');filters.append(search);
+ let category='All',studio='All studios';
+ const knownCategories=['Advertising','Film','Games','Immersive','Assets'];
+ const categorySet=new Set(list.map(p=>p[2]));
+ const categories=['All',...knownCategories.filter(cat=>categorySet.has(cat)),...[...categorySet].filter(cat=>cat!=='Personal'&&!knownCategories.includes(cat))];
+ const categoryButtons=[];
+ const studioButtons=Array.from(document.querySelectorAll('.studio-name[data-studio]'));
+ const select=kind==='professional'?document.createElement('select'):null;
+ const refresh=()=>{
+   const term=search.value.trim().toLowerCase();
+   render(grid,list.filter(p=>(category==='All'||p[2]===category)&&(studio==='All studios'||studioTags(p).includes(studio))&&(!term||[p[0],p[1],p[2],...studioTags(p)].join(' ').toLowerCase().includes(term)||String(p[5]||'').toLowerCase().includes(term))));
+   categoryButtons.forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.category===category)));
+   studioButtons.forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.studio===studio)));
+   if(select)select.value=studio;
+ };
+ const setStudio=value=>{studio=studio===value?'All studios':value;refresh();};
+ search.oninput=refresh;
+ for(const cat of categories){
+   const b=document.createElement('button');b.type='button';b.dataset.category=cat;b.textContent=cat==='Film'?'Film & TV':cat;
+   b.onclick=()=>{category=cat;refresh();};filters.append(b);categoryButtons.push(b);
+ }
+ if(select){
+   select.className='studio-filter';select.setAttribute('aria-label','Filter by studio');
+   const available=[...new Set(list.flatMap(studioTags))].sort((a,b)=>a.localeCompare(b));
+   for(const value of ['All studios',...available]){const option=document.createElement('option');option.value=value;option.textContent=value;select.append(option);}
+   select.onchange=()=>{studio=select.value;refresh();};filters.append(select);
+   studioButtons.forEach(b=>{b.disabled=!available.includes(b.dataset.studio);b.onclick=()=>setStudio(b.dataset.studio);});
+ }
+ refresh();
+}else{
+ // Existing homepage cards retain the original project order and media.
+ document.querySelectorAll('.home-card[data-project-id]').forEach(card=>{
+   const title=card.querySelector('.meta strong');
+   if(protectedIds.has(card.dataset.projectId)&&title)title.append(lockMark());
+ });
+}
 dialog.querySelector('.close').onclick=()=>dialog.close();dialog.addEventListener('close',()=>content.replaceChildren());dialog.addEventListener('click',e=>{if(e.target===dialog)dialog.close()});
 if(!kind&&!document.querySelector('#project-page')){document.querySelector('#play').onclick=()=>{content.innerHTML='<h2>Showreel 2024</h2><iframe class="player" title="John Pozo showreel" src="https://player.vimeo.com/video/1035750753?autoplay=1&dnt=1" allow="autoplay; fullscreen" allowfullscreen></iframe><a class="outline" href="https://pozo3d.artstation.com/pages/reel-2024" target="_blank" rel="noopener">View original reel ↗</a>';dialog.showModal()};const film=document.querySelector('.film'), motion=document.querySelector('#motion');const original=film.innerHTML;function toggle(stop){film.innerHTML=stop?'':original;motion.textContent=stop?'Play background':'Pause background';motion.setAttribute('aria-label',motion.textContent)}motion.onclick=()=>toggle(!!film.querySelector('iframe'));if(matchMedia('(prefers-reduced-motion: reduce)').matches)toggle(true);}

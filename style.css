@@ -133,3 +133,60 @@ dialog .close{position:sticky;top:0;z-index:3;background:#111d;border-radius:24p
 .breakdown-gallery .protected-media-status{margin:0;background:transparent;text-align:center}
 .breakdown-gallery .protected-media-status button{margin-left:8px}
 .breakdown-gallery .gallery-zoom img{display:block;width:100%;height:auto;opacity:1;min-height:0}
+
+
+/* V14 — compact studio discovery, artwork-first archive, persistent navigation. */
+html{scroll-padding-top:80px}
+header.site-header{position:sticky;top:0;z-index:90;min-height:62px;padding:17px 5vw;background:rgba(16,16,16,.96);border-bottom:1px solid #ffffff12;backdrop-filter:blur(12px);-webkit-backdrop-filter:blur(12px);transition:background-color .25s,border-color .25s;justify-content:flex-end}
+body:has(.project-page) header.site-header,.breakdown-page header.site-header{position:sticky;top:0;justify-content:space-between;padding:17px 5vw;flex-wrap:nowrap}
+.about-page header.resume-header.site-header{position:sticky;top:0;background:rgba(16,16,16,.96)}
+.home-page header.site-header{position:fixed;background:linear-gradient(#0009,transparent);border-bottom-color:transparent;backdrop-filter:none;-webkit-backdrop-filter:none}
+.home-page header.site-header.nav-scrolled,.home-page header.site-header.menu-open{background:rgba(16,16,16,.94);border-bottom-color:#ffffff18;backdrop-filter:blur(12px);-webkit-backdrop-filter:blur(12px)}
+.site-header nav{align-items:center;flex-wrap:wrap;gap:clamp(15px,2.4vw,38px)}
+.site-header nav a.nav-active,.site-header nav a[aria-current]{color:var(--accent)}
+.site-header .nav-toggle{display:none;width:40px;height:36px;padding:8px;border:1px solid #555;background:#181818;border-radius:4px;flex-direction:column;justify-content:space-between}
+.site-header .nav-toggle span{display:block;height:2px;width:100%;border-radius:1px;background:var(--ink);transition:transform .2s,opacity .2s}
+.site-header.menu-open .nav-toggle span:nth-child(1){transform:translateY(8px) rotate(45deg)}
+.site-header.menu-open .nav-toggle span:nth-child(2){opacity:0}
+.site-header.menu-open .nav-toggle span:nth-child(3){transform:translateY(-8px) rotate(-45deg)}
+.archive{padding-top:clamp(32px,4vw,62px)}
+.archive h1{font-size:clamp(48px,6.8vw,110px);margin:0 0 clamp(20px,2.5vw,38px);line-height:.96}
+.studio-strip{border-block:1px solid #ffffff1f;padding:17px 0 19px;margin:0 0 20px}
+.studio-strip h2{font-size:11px;font-weight:600;text-transform:uppercase;letter-spacing:.15em;color:#aaa;margin:0 0 15px;line-height:1.4}
+.studio-names{display:grid;grid-template-columns:repeat(10,minmax(0,1fr));gap:10px;align-items:stretch}
+.studio-name{padding:12px 2px;border:0;background:transparent;letter-spacing:-.035em;font-size:clamp(11px,1.3vw,22px);font-weight:700;line-height:1.05;color:#ccc;text-align:center;overflow-wrap:anywhere;transition:color .2s,background-color .2s;min-width:0}
+.studio-name:hover,.studio-name:focus-visible,.studio-name[aria-pressed=true]{color:var(--accent)}
+.studio-name[aria-pressed=true]{background:#4285ff13}
+.studio-name:disabled{opacity:.5;cursor:default}
+.studio-name.frame,.studio-name.clutch{font-size:clamp(10px,1.02vw,17px);text-transform:uppercase;letter-spacing:0}
+.studio-name.mill,.studio-name.jamm,.studio-name.buck,.studio-name.xyz{font-weight:800;font-size:clamp(14px,1.65vw,27px);letter-spacing:-.055em}
+.studio-name.noise,.studio-name.carbon{text-transform:uppercase;letter-spacing:.065em;font-size:clamp(11px,1.10vw,19px)}
+#filters{align-items:center;margin:0 0 22px;gap:8px}
+#filters input{min-width:150px;max-width:100%;width:190px;font-size:13px}
+#filters .studio-filter{margin-left:auto;min-width:180px;max-width:100%;border:1px solid #555;background:#171717;color:var(--ink);padding:10px 12px;font:inherit;font-size:13px;cursor:pointer;border-radius:0}
+#filters input:focus-visible,#filters .studio-filter:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+.project-lock{position:relative;display:inline-block;width:11px;height:9px;border:1.5px solid var(--accent);border-radius:2px;margin-left:9px;vertical-align:2px}
+.project-lock:before{content:'';position:absolute;width:6px;height:6px;left:1px;top:-6px;border:1.5px solid var(--accent);border-bottom:0;border-radius:5px 5px 0 0}
+.project .thumb .fallback{font-size:17px;font-weight:500;letter-spacing:0;color:#aaa}
+.project .thumb img{transition:transform .35s ease,filter .35s ease}
+.project:focus-visible .thumb img{transform:scale(1.025)}
+.project:hover .thumb img{transform:scale(1.025)}
+.project .thumb:after{content:'View project ↗';position:absolute;right:14px;bottom:14px;z-index:1;color:#fff;background:#111c;padding:9px 12px;font-size:12px;letter-spacing:.04em;opacity:0;transform:translateY(3px);transition:opacity .2s,transform .2s;pointer-events:none}
+@media(hover:hover){.project:not(.no-media):hover .thumb:after,.home-card:hover .thumb:after{opacity:1;transform:none}}
+.project:not(.no-media):focus-visible .thumb:after,.home-card:focus-visible .thumb:after{opacity:1;transform:none}
+@media(max-width:1050px){.studio-names{grid-template-columns:repeat(5,minmax(0,1fr));gap:8px 12px}.studio-name,.studio-name.mill,.studio-name.jamm,.studio-name.buck,.studio-name.xyz{font-size:19px}.studio-name.frame,.studio-name.clutch,.studio-name.noise,.studio-name.carbon{font-size:14px}}
+@media(max-width:650px){
+ html{scroll-padding-top:65px}
+ header.site-header,body:has(.project-page) header.site-header,.breakdown-page header.site-header{min-height:60px;padding:12px 5vw;gap:10px}
+ header.site-header.nav-enhanced .nav-toggle{display:flex;margin-left:auto}
+ header.site-header.nav-enhanced nav{display:none;position:absolute;top:100%;left:0;right:0;background:#101010f7;flex-direction:column;align-items:stretch;gap:0;border-bottom:1px solid #333;padding:7px 5vw 15px}
+ header.site-header.nav-enhanced.menu-open nav{display:flex}
+ header.site-header.nav-enhanced nav a{padding:12px 0;font-size:15px}
+ .archive{padding-top:32px}.archive h1{font-size:clamp(44px,12vw,70px)}
+ .studio-names{grid-template-columns:repeat(3,minmax(0,1fr));gap:4px}
+ .studio-name,.studio-name.mill,.studio-name.jamm,.studio-name.buck,.studio-name.xyz{font-size:16px}
+ .studio-name.frame,.studio-name.clutch,.studio-name.noise,.studio-name.carbon{font-size:12px}
+ #filters input,#filters .studio-filter{width:100%;margin-left:0}
+ #filters button{padding:9px 13px}
+}
+@media(prefers-reduced-motion:reduce){header.site-header,.project .thumb img,.project .thumb:after,.studio-name,.site-header .nav-toggle span{transition:none!important}.project:hover .thumb img,.project:focus-visible .thumb img{transform:none!important}}
