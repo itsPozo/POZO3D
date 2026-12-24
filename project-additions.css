@@ -24,3 +24,28 @@
 @media(max-width:720px){.v142-asset-grid{grid-template-columns:1fr;gap:18px}.v142-asset-info{padding:15px}}
 
 .v143-model-credit{margin:10px 0 0;color:#bdbdbd;font-size:15px;line-height:1.55}
+
+/* V14.1: clean project banners. The photograph is no longer a text background. */
+.project-page .project-hero--clean::after{background:none;content:none}
+.project-page .project-title-strip{width:min(100%,168.75vh);max-width:1560px;margin:0 auto;padding:clamp(18px,2.4vw,34px) 5vw 12px;text-align:left}
+.project-page .project-title-strip .eyebrow{color:#b9b9b9;letter-spacing:.08em;font-size:12px;margin:0 0 8px}
+.project-page .project-title-strip h1{font-size:clamp(24px,3vw,40px);line-height:1.15;letter-spacing:-.025em;max-width:none;margin:0;overflow-wrap:anywhere}
+.project-page .project-title-strip .eyebrow:empty{display:none}
+.project-page .project-hero--clean .promo-credit{z-index:2}
+
+/* Native silent MP4s. Consistent, uncropped, responsive media frames. */
+.project-page .personal-turntables{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:22px 18px;max-width:1120px;width:100%;margin:0 auto 12px}
+.personal-turntables .turntable-card{margin:0;min-width:0;width:100%}
+.personal-turntables .turntable-card:last-child:nth-child(odd){grid-column:1/-1;justify-self:center;width:calc((100% - 18px)/2)}
+.personal-turntables .turntable-player{display:block;width:100%;height:auto;aspect-ratio:16/9;object-fit:contain;background:#161616}
+.personal-turntables .turntable-card figcaption{font-size:14px;color:#b9b9b9;margin:9px 0 0;line-height:1.4}
+.personal-turntables [hidden]{display:none!important}
+.personal-turntables .turntable-error{background:#181818;min-height:110px;padding:12px;display:flex;align-items:center;justify-content:center;flex-wrap:wrap;gap:10px}
+.personal-turntables .turntable-error img{display:block;max-width:100%;width:100%;aspect-ratio:16/9;object-fit:contain}
+.personal-turntables .turntable-error button{cursor:pointer;color:inherit;background:transparent}
+.project-page .turntable-original{display:block;width:min(100%,1120px);margin:0 auto 36px;color:#bbb}
+@media(max-width:650px){
+  .project-page .project-title-strip{width:100%;padding:18px 5vw 10px}
+  .project-page .personal-turntables{grid-template-columns:minmax(0,1fr)}
+  .personal-turntables .turntable-card:last-child:nth-child(odd){grid-column:auto;width:100%}
+}

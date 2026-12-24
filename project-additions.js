@@ -1,9 +1,19 @@
-// V14.0.3 — additive correction to existing V14 project details. Does not modify shared gallery or password code.
+// V14.1 — additive correction to existing V14 project details. Does not modify shared gallery or password code.
 (() => {
   'use strict';
   const id = new URLSearchParams(location.search).get('id');
   const body = document.querySelector('#project-page .project-body');
-  if (!body || body.classList.contains('project-body--locked')) return;
+  if (!body) return;
+  // Move the existing title out of the art. Keep the same banner, source,
+  // title text and accessible h1, even on the two cover-only project pages.
+  const hero = document.querySelector('#project-page .project-hero');
+  const heroTitle = hero?.querySelector('.hero-overlay');
+  if (hero && heroTitle) {
+    heroTitle.className = 'project-title-strip';
+    hero.after(heroTitle);
+    hero.classList.add('project-hero--clean');
+  }
+  if (body.classList.contains('project-body--locked')) return;
   const node = (tag, cls, text) => {
     const el = document.createElement(tag);
     if (cls) el.className = cls;
@@ -117,6 +127,73 @@
       const before=Array.from(body.children).find(e=>e.tagName==='H2'&&/STILLS|GALLERY/.test(e.textContent))||body.querySelector(':scope > a.outline, :scope > .next-project');
       body.insertBefore(h,before || null);body.insertBefore(grid,before || null);
     }
+  } else if (references && window.POZO_PERSONAL_TURNTABLES?.[id]?.length) {
+    // Only the user's confirmed silent personal MP4 uploads are embedded here.
+    // Never use this path for professional or protected production media.
+    const clips = window.POZO_PERSONAL_TURNTABLES[id];
+    const cdn = 'https://cdn.artstation.com/p/';
+    const original = 'https://pozo3d.artstation.com/projects/'+encodeURIComponent(id);
+    const h = heading('ASSET TURNTABLES');
+    const section = node('section','personal-turntables');
+    section.setAttribute('aria-label','Silent asset turntables');
+    const labels = {
+      XJdalL:['M9 pistol','M9 magazine'],
+      zOzG9q:['GameCube','GameCube — wireframe','Controller','Controller — wireframe','Game case','Game case — wireframe'],
+      zOPG2D:['Headphones','Headphones — wireframe'],
+      YeEqnX:['Wacom tablet','Wacom tablet — wireframe'],
+      w8DdZ9:['Remote','Remote — wireframe'],
+      '2xPJ8x':['Hatchet','Hatchet — wireframe'],
+      Kr6vvW:['Speaker — view 1','Speaker — wireframe 1','Speaker — view 2','Speaker — wireframe 2']
+    };
+    for (const [i,[sources,poster]] of clips.entries()) {
+      const figure = node('figure','turntable-card');
+      const label = labels[id]?.[i] || (clips.length===1 ? 'Asset turntable' : 'Turntable '+(i+1));
+      const player = node('video','turntable-player');
+      player.controls = true;
+      player.defaultMuted = true;
+      player.muted = true;
+      player.loop = true;
+      player.playsInline = true;
+      player.preload = 'none';
+      player.poster = cdn+poster;
+      player.setAttribute('aria-label',label);
+      const problem = node('div','turntable-error');
+      problem.hidden = true;
+      const preview = node('img');
+      preview.src=cdn+poster;preview.alt=label;preview.loading='lazy';preview.decoding='async';
+      preview.addEventListener('error',()=>preview.remove());
+      const retry = node('button','outline','Retry video');
+      retry.type='button';
+      const source = node('a','media-link','Watch original on ArtStation ↗');
+      source.href=original;source.target='_blank';source.rel='noopener noreferrer';
+      problem.append(preview,retry,source);
+      const showFallback=()=>{player.hidden=true;problem.hidden=false;};
+      const mediaSources = sources.map((path,index)=>{
+        const src = node('source');src.src=cdn+path;src.type='video/mp4';
+        if(index===sources.length-1)src.addEventListener('error',showFallback);
+        return src;
+      });
+      player.append(...mediaSources);
+      player.addEventListener('error',showFallback);
+      retry.addEventListener('click',()=>{
+        problem.hidden=true;player.hidden=false;player.load();player.play().catch(()=>{});
+      });
+      // Keep playback silent even if the visitor changes native controls.
+      player.addEventListener('volumechange',()=>{if(!player.muted)player.muted=true;});
+      // At most one playing turntable, so large sets do not compete for resources.
+      player.addEventListener('play',()=>{
+        for(const other of section.querySelectorAll('video'))if(other!==player)other.pause();
+      });
+      figure.append(player,problem,node('figcaption','',label));
+      section.append(figure);
+    }
+    const fallback = node('a','media-link turntable-original','View original clips on ArtStation ↗');
+    fallback.href=original;fallback.target='_blank';fallback.rel='noopener noreferrer';
+    const firstMedia = Array.from(body.children).find(e=>e.tagName==='H2' && /INTERACTIVE|TURNTABLES|STILLS|GALLERY/.test(e.textContent));
+    const before = firstMedia || body.querySelector(':scope > a.outline, :scope > .next-project');
+    body.insertBefore(h,before || null);
+    body.insertBefore(section,before || null);
+    body.insertBefore(fallback,before || null);
   } else if (references) {
     const hasWatch = Array.from(body.querySelectorAll(':scope > h2')).find(h => h.textContent.trim() === 'WATCH.');
     const h = heading(hasWatch ? 'MORE VIDEOS' : 'WATCH');
