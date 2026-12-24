@@ -8,6 +8,42 @@
  const lightbox=document.querySelector('#breakdown-lightbox-content');
  let generation=0, observer=null, controller=null;
  const objectURLs=new Set();
+ // GitHub web uploads preserved each extracted batch directory. Resolve the verified paths first.
+ const privateMediaPaths=Object.freeze({
+  "breakdown-media/private/L4eVkA/01.bin": "POZO3D_V13_Private_Batch_01/breakdown-media/private/L4eVkA/01.bin",
+  "breakdown-media/private/L4eVkA/02.bin": "POZO3D_V13_Private_Batch_01/breakdown-media/private/L4eVkA/02.bin",
+  "breakdown-media/private/L4eVkA/03.bin": "POZO3D_V13_Private_Batch_01/breakdown-media/private/L4eVkA/03.bin",
+  "breakdown-media/private/L4eVkA/04.bin": "POZO3D_V13_Private_Batch_01/breakdown-media/private/L4eVkA/04.bin",
+  "breakdown-media/private/L4eVkA/05.bin": "POZO3D_V13_Private_Batch_01/breakdown-media/private/L4eVkA/05.bin",
+  "breakdown-media/private/mODmEY/01.bin": "POZO3D_V13_Private_Batch_01/breakdown-media/private/mODmEY/01.bin",
+  "breakdown-media/private/mODmEY/02.bin": "POZO3D_V13_Private_Batch_01/breakdown-media/private/mODmEY/02.bin",
+  "breakdown-media/private/mODmEY/03.bin": "POZO3D_V13_Private_Batch_01/breakdown-media/private/mODmEY/03.bin",
+  "breakdown-media/private/ob4xN4/01.bin": "POZO3D_V13_Private_Batch_01/breakdown-media/private/ob4xN4/01.bin",
+  "breakdown-media/private/ob4xN4/02.bin": "POZO3D_V13_Private_Batch_01/breakdown-media/private/ob4xN4/02.bin",
+  "breakdown-media/private/ob4xN4/03.bin": "POZO3D_V13_Private_Batch_02/breakdown-media/private/ob4xN4/03.bin",
+  "breakdown-media/private/ob4xN4/04.bin": "POZO3D_V13_Private_Batch_02/breakdown-media/private/ob4xN4/04.bin",
+  "breakdown-media/private/ob4xN4/05.bin": "POZO3D_V13_Private_Batch_02/breakdown-media/private/ob4xN4/05.bin",
+  "breakdown-media/private/ob4xN4/06.bin": "POZO3D_V13_Private_Batch_02/breakdown-media/private/ob4xN4/06.bin",
+  "breakdown-media/private/ob4xN4/07.bin": "POZO3D_V13_Private_Batch_03/breakdown-media/private/ob4xN4/07.bin",
+  "breakdown-media/private/ob4xN4/08.bin": "POZO3D_V13_Private_Batch_03/breakdown-media/private/ob4xN4/08.bin",
+  "breakdown-media/private/ob4xN4/09.bin": "POZO3D_V13_Private_Batch_03/breakdown-media/private/ob4xN4/09.bin",
+  "breakdown-media/private/ob4xN4/10.bin": "POZO3D_V13_Private_Batch_03/breakdown-media/private/ob4xN4/10.bin",
+  "breakdown-media/private/ob4xN4/11.bin": "POZO3D_V13_Private_Batch_04/breakdown-media/private/ob4xN4/11.bin",
+  "breakdown-media/private/ob4xN4/12.bin": "POZO3D_V13_Private_Batch_04/breakdown-media/private/ob4xN4/12.bin",
+  "breakdown-media/private/ob4xN4/13.bin": "POZO3D_V13_Private_Batch_05/breakdown-media/private/ob4xN4/13.bin",
+  "breakdown-media/private/ob4xN4/14.bin": "POZO3D_V13_Private_Batch_05/breakdown-media/private/ob4xN4/14.bin",
+  "breakdown-media/private/ob4xN4/15.bin": "POZO3D_V13_Private_Batch_06/breakdown-media/private/ob4xN4/15.bin",
+  "breakdown-media/private/ob4xN4/16.bin": "POZO3D_V13_Private_Batch_06/breakdown-media/private/ob4xN4/16.bin",
+  "breakdown-media/private/ob4xN4/17.bin": "POZO3D_V13_Private_Batch_06/breakdown-media/private/ob4xN4/17.bin",
+  "breakdown-media/private/ob4xN4/18.bin": "POZO3D_V13_Private_Batch_07/breakdown-media/private/ob4xN4/18.bin",
+  "breakdown-media/private/ob4xN4/19.bin": "POZO3D_V13_Private_Batch_07/breakdown-media/private/ob4xN4/19.bin"
+});
+ async function fetchPrivateMedia(file,signal){
+  const mapped=Object.hasOwn(privateMediaPaths,file)?privateMediaPaths[file]:null;
+  const options={signal,cache:"no-store",credentials:"same-origin"};
+  if(mapped){const response=await fetch(mapped,options);if(response.ok)return response;}
+  return fetch(file,options);
+ }
  function clearMedia(){
   generation++; if(observer){observer.disconnect();observer=null;}
   if(controller){controller.abort();controller=null;}
@@ -61,7 +97,7 @@
      if(current!==generation)return;
      try{
       if(typeof item.file!=='string'||!new RegExp('^breakdown-media/private/'+id+'/[0-9]{2}\\.bin$').test(item.file)||!['image/png','image/jpeg'].includes(item.mime))throw Error('Invalid image');
-      const response=await fetch(item.file,{signal,cache:'no-store',credentials:'same-origin'});
+      const response=await fetchPrivateMedia(item.file,signal);
       if(!response.ok)throw Error('Media unavailable');
       const encrypted=await response.arrayBuffer();
       const clear=await crypto.subtle.decrypt({name:'AES-GCM',iv:bytes(item.iv)},key,encrypted);
