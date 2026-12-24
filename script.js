@@ -106,6 +106,22 @@ function projectPage(){
    }
  }
  renderMedia(videos,false);renderMedia(models,true);
+ // Original ArtStation-rendered turntables and poster images, bundled locally.
+ const turntables=(p.media||[]).filter(a=>a.turntable&&a.poster);
+ if(turntables.length){
+   const section=el('section','','films');body.append(heading('ASSET TURNTABLES'),section);
+   for(const a of turntables){
+     const block=el('figure','','film-block');block.style.margin='0 0 32px';
+     const player=el('video','','player');player.controls=true;player.preload='none';player.playsInline=true;player.muted=true;player.defaultMuted=true;player.poster=a.poster;player.src=a.turntable;player.setAttribute('aria-label',a.caption);
+     player.style.width='100%';player.style.aspectRatio='16 / 9';player.style.objectFit='contain';
+     const preview=el('img');preview.src=a.poster;preview.alt=a.caption;preview.loading='lazy';preview.decoding='async';preview.style.width='100%';preview.style.display='none';
+     player.addEventListener('error',()=>{player.hidden=true;player.style.display='none';preview.style.display='block';});
+     const cap=el('figcaption',a.caption);cap.style.margin='12px 0';
+     const original=el('a','View original turntable on ArtStation ↗','media-link');original.href=base+p[3];original.target='_blank';original.rel='noopener noreferrer';
+     block.append(player,preview,cap,original);section.append(block);
+   }
+ }
+
  const gallery=el('div','','project-gallery');const assets=(p.media||[]).filter(a=>a.image);const pending=[];
  if(assets.length){body.append(heading(personalWork?'PROJECT GALLERY':'PRODUCTION STILLS'),gallery);for(const [index,a] of assets.entries()){
    const fig=el('figure');const zoom=el('button','','gallery-zoom');zoom.type='button';zoom.setAttribute('aria-label','View still '+(index+1)+' at full size');
