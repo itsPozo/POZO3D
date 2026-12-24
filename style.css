@@ -126,3 +126,10 @@ dialog .close{position:sticky;top:0;z-index:3;background:#111d;border-radius:24p
 .breakdown-main.is-locked .breakdown-lock{margin-inline:auto}
 .secure-breakdown-link{display:block;text-align:center}
 @media(max-width:650px){.project-page .project-hero{width:100%;max-width:100%}.breakdown-main{padding:30px 5vw 50px}.project-body--locked{padding-bottom:32px}}
+
+/* V13: encrypted images are loaded progressively without exposing their source URLs. */
+.breakdown-gallery .protected-media{position:relative;display:grid;place-items:center;background:#191919;min-height:120px}
+.breakdown-gallery .protected-media .gallery-zoom{display:none}
+.breakdown-gallery .protected-media-status{margin:0;background:transparent;text-align:center}
+.breakdown-gallery .protected-media-status button{margin-left:8px}
+.breakdown-gallery .gallery-zoom img{display:block;width:100%;height:auto;opacity:1;min-height:0}

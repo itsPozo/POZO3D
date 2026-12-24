@@ -6,9 +6,20 @@
  const meta=Object.hasOwn(window.POZO_BREAKDOWN_INDEX||{},id)?window.POZO_BREAKDOWN_INDEX[id]:null;
  const dialog=document.querySelector('#breakdown-lightbox');
  const lightbox=document.querySelector('#breakdown-lightbox-content');
+ let generation=0, observer=null, controller=null;
+ const objectURLs=new Set();
+ function clearMedia(){
+  generation++; if(observer){observer.disconnect();observer=null;}
+  if(controller){controller.abort();controller=null;}
+  if(dialog.open)dialog.close();lightbox.replaceChildren();
+  for(const u of objectURLs)URL.revokeObjectURL(u);objectURLs.clear();
+ }
  const make=(tag,text='',cls='')=>{const el=document.createElement(tag);if(text)el.textContent=text;if(cls)el.className=cls;return el;};
  const link=(label,url,cls='outline')=>{const a=make('a',label,cls);a.href=url;return a;};
  function safeURL(url,kind){
+  if(typeof url!=='string')return null;
+  if(kind==='image'&&/^breakdown-media\/public\/[A-Za-z0-9]+\/\d{2}\.(png|jpg)$/.test(url))return url;
+  if(kind==='link'){try{const u=new URL(url);if(u.protocol==='https:'&&['www.youtube.com','youtube.com','youtu.be'].includes(u.hostname))return u.href;}catch{}return null;}
   if(kind==='image'&&/^data:image\/(png|jpeg|webp|gif|avif);base64,[A-Za-z0-9+/=]+$/.test(url))return url;
   try{const u=new URL(url);if(u.protocol!=='https:')return null;
    if(kind==='image'&&['cdna.artstation.com','cdnb.artstation.com'].includes(u.hostname))return u.href;
@@ -22,7 +33,13 @@
  document.title=project.title+' — Breakdown | John Pozo';
  // Public metadata never contains the private page description, original asset URLs, or password.
  function heading(title){const h=make('div','','breakdown-heading');h.append(make('p','JOHN POZO / PROJECT BREAKDOWN','eyebrow'),make('h1',title,'breakdown-title'));return h;}
- function render(payload,locked){
+ function render(payload,locked,key=null){
+  if(!payload||!Array.isArray(payload.items)){root.replaceChildren(heading(project.title),make('p','This breakdown is temporarily unavailable.','breakdown-status'),link('Return to project','project.html?id='+encodeURIComponent(id)));return;}
+  clearMedia();const current=generation;controller=new AbortController();const signal=controller.signal;
+  const queue=[];let active=0;
+  const runQueue=()=>{while(active<3&&queue.length&&current===generation){const task=queue.shift();active++;task().finally(()=>{active--;runQueue()})}};
+  const enqueue=task=>{queue.push(task);runQueue()};
+  if('IntersectionObserver' in window)observer=new IntersectionObserver(entries=>{for(const entry of entries){if(entry.isIntersecting){observer?.unobserve(entry.target);entry.target._loadBreakdown?.()}}},{rootMargin:'1000px'});
   root.classList.remove('is-locked');root.replaceChildren(heading(payload.title||project.title));
   const controls=make('div','','breakdown-actions');controls.append(link('← Return to project','project.html?id='+encodeURIComponent(id)));
   if(locked){const lock=make('button','Lock breakdown','outline');lock.type='button';lock.addEventListener('click',()=>{if(dialog.open)dialog.close();lightbox.replaceChildren();showLock();});controls.append(lock)}
@@ -31,10 +48,39 @@
   const gallery=make('div','','breakdown-gallery');let imageIndex=0,videoIndex=0;
   for(const item of payload.items||[]){
    if(item.type==='text'){gallery.append(make('p',item.text,'breakdown-copy'));continue;}
+   if(item.type==='link'){const url=safeURL(item.url,'link');if(url){const a=link(item.text||'Watch keynote ↗',url,'outline');a.target='_blank';a.rel='noopener noreferrer';gallery.append(a)}continue;}
+   if(item.type==='encrypted-image'&&locked&&key){
+    const label=item.label||'Breakdown still '+(++imageIndex);
+    const fig=make('figure','','breakdown-figure');
+    const button=make('button','','gallery-zoom');button.type='button';button.disabled=true;button.setAttribute('aria-label','View '+label);
+    const img=new Image();img.alt=label;img.decoding='async';
+    if(Number.isInteger(item.width)&&Number.isInteger(item.height)&&item.width>0&&item.height>0){img.width=item.width;img.height=item.height;fig.style.aspectRatio=item.width+'/'+item.height;}
+    const status=make('p','Loading protected image…','breakdown-status protected-media-status');status.setAttribute('role','status');
+    fig.classList.add('protected-media');fig.append(status,button);gallery.append(fig);
+    const load=()=>enqueue(async()=>{
+     if(current!==generation)return;
+     try{
+      if(typeof item.file!=='string'||!new RegExp('^breakdown-media/private/'+id+'/[0-9]{2}\\.bin$').test(item.file)||!['image/png','image/jpeg'].includes(item.mime))throw Error('Invalid image');
+      const response=await fetch(item.file,{signal,cache:'no-store',credentials:'same-origin'});
+      if(!response.ok)throw Error('Media unavailable');
+      const encrypted=await response.arrayBuffer();
+      const clear=await crypto.subtle.decrypt({name:'AES-GCM',iv:bytes(item.iv)},key,encrypted);
+      if(current!==generation)return;
+      const url=URL.createObjectURL(new Blob([clear],{type:item.mime}));objectURLs.add(url);
+      img.src=url;await img.decode();
+      if(current!==generation)return;
+      status.remove();button.append(img);button.disabled=false;fig.classList.remove('protected-media');fig.style.aspectRatio='';
+      button.addEventListener('click',()=>{if(current!==generation)return;const full=new Image();full.src=url;full.alt=label;full.className='lightbox-image';lightbox.replaceChildren(full);dialog.showModal()});
+     }catch(err){if(current!==generation||signal.aborted)return;status.textContent='Image could not load. ';const retry=make('button','Retry','outline');retry.type='button';retry.onclick=()=>{status.textContent='Loading protected image…';load()};status.append(retry)}
+    });
+    fig._loadBreakdown=load;
+    if(observer)observer.observe(fig);else load();
+    continue;
+   }
    const url=safeURL(item.url,item.type);if(!url)continue;
    if(item.type==='image'){
     const label=item.label||'Breakdown still '+(++imageIndex);const fig=make('figure','','breakdown-figure');const button=make('button','','gallery-zoom');button.type='button';button.setAttribute('aria-label','View '+label);
-    const img=new Image();img.loading='lazy';img.decoding='async';img.alt=label;img.src=url;button.append(img);fig.append(button);gallery.append(fig);
+    const img=new Image();img.loading='lazy';img.decoding='async';img.alt=label;if(item.width&&item.height){img.width=item.width;img.height=item.height;}img.src=url;button.append(img);fig.append(button);gallery.append(fig);
     img.addEventListener('error',()=>{button.remove();fig.append(make('p','This image could not load. Use the original breakdown link below.','breakdown-status'))},{once:true});
     button.addEventListener('click',()=>{const full=new Image();full.src=url;full.alt=label;full.className='lightbox-image';lightbox.replaceChildren(full);dialog.showModal()});
    }
@@ -61,10 +107,11 @@
    const decoded=await crypto.subtle.decrypt({name:'AES-GCM',iv:bytes(encrypted.iv)},key,bytes(encrypted.ciphertext));
    const data=JSON.parse(new TextDecoder().decode(decoded));
    if(!data||!Array.isArray(data.items))throw Error('Invalid payload');
-   return data;
+   return {data,key};
  }
 
  function showLock(){
+  clearMedia();
   root.classList.add('is-locked');root.replaceChildren(heading(project.title));const panel=make('section','','breakdown-lock');
   const icon=make('div','','lock-icon');icon.setAttribute('aria-hidden','true');icon.innerHTML='<svg viewBox="0 0 32 32" width="36" height="36" fill="none" stroke="currentColor" stroke-width="1.7"><rect x="6" y="14" width="20" height="15" rx="3"/><path d="M10 14V9a6 6 0 0 1 12 0v5M16 20v4"/></svg>';
   panel.append(icon,make('h2','Protected breakdown','lock-title'),make('p','Enter the project password to view the production breakdown.','lock-copy'));
@@ -81,12 +128,12 @@
     const password=new TextEncoder().encode(input.value);input.value='';let timer;
     try{
       const timeout=new Promise((_,reject)=>{timer=setTimeout(()=>reject(Error('unlock-timeout')),30000)});
-      const data=await Promise.race([openPayload(password),timeout]);render(data,true);
+      const {data,key}=await Promise.race([openPayload(password),timeout]);render(data,true,key);
     }catch(err){
       status.textContent=err?.message==='unlock-timeout'?'Unlock took too long. Please try again.':'Incorrect password or unavailable breakdown. Please try again.';
       submit.disabled=false;input.disabled=false;submit.textContent='Unlock project →';input.focus();
     }finally{clearTimeout(timer);password.fill(0);busy=false}
   });
  }
- if(meta.locked)showLock();else render(window.POZO_PUBLIC_BREAKDOWNS[id],false);
+ if(meta.locked)showLock();else render(window.POZO_PUBLIC_BREAKDOWNS?.[id],false);
 })();
