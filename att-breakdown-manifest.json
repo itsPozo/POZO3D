@@ -1,0 +1,20 @@
+---
+layout: null
+---
+[
+{%- assign first = true -%}
+{%- assign images = site.static_files | sort: "path" -%}
+{%- for file in images -%}
+  {%- if file.path contains '/images/project-media/9NYbGW/breakdown/' -%}
+    {%- assign name = file.path | remove_first: '/images/project-media/9NYbGW/breakdown/' -%}
+    {%- assign ext = file.extname | downcase -%}
+    {%- unless name contains '/' -%}
+      {%- if ext == '.jpg' or ext == '.jpeg' or ext == '.png' or ext == '.webp' or ext == '.avif' or ext == '.gif' -%}
+        {%- unless first -%},{%- endunless -%}
+        {{- name | jsonify -}}
+        {%- assign first = false -%}
+      {%- endif -%}
+    {%- endunless -%}
+  {%- endif -%}
+{%- endfor -%}
+]

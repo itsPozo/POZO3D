@@ -1,0 +1,87 @@
+/* V14.0.4 — equal-size still previews, shared by every project and breakdown.
+   No image sources, image dimensions, media players or lightbox styles are changed. */
+.project-page .project-gallery,
+.breakdown-page .breakdown-gallery {
+  --still-gap: 18px;
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  align-items: start;
+  gap: 26px var(--still-gap);
+  width: 100%;
+  max-width: 1120px;
+  margin: 0 auto 36px;
+}
+.breakdown-page .breakdown-gallery { margin-top: 35px; }
+.project-page .project-gallery > figure,
+.project-page .project-gallery > figure:nth-child(3n+1),
+.project-page .project-gallery > figure:last-child:nth-child(3n+2),
+.breakdown-page .breakdown-gallery > figure {
+  grid-column: auto;
+  width: 100%;
+  min-width: 0;
+  margin: 0;
+}
+/* Unpaired stills in image-only galleries are centered, not enlarged. */
+.project-page .project-gallery > figure:last-child:nth-child(odd),
+.breakdown-page .breakdown-gallery:not(:has(> :not(figure), > figure > .player)) > figure:last-child:nth-child(odd) {
+  grid-column: 1 / -1;
+  justify-self: center;
+  width: calc((100% - var(--still-gap)) / 2);
+}
+.project-page .project-gallery > figure > .gallery-zoom,
+.breakdown-page .breakdown-gallery > figure > .gallery-zoom {
+  position: relative;
+  width: 100%;
+  aspect-ratio: 16 / 9;
+  overflow: hidden;
+  background: #161616;
+}
+.project-page .project-gallery > figure > .gallery-zoom > img,
+.breakdown-page .breakdown-gallery > figure > .gallery-zoom > img {
+  position: absolute;
+  inset: 0;
+  display: block;
+  width: 100%;
+  height: 100%;
+  min-height: 0;
+  max-height: none;
+  object-fit: contain;
+  object-position: center;
+}
+.project-page .project-gallery > figure > figcaption { overflow-wrap: anywhere; }
+/* Keep client text, links, videos and model players full width and in their original order. */
+.project-page .project-gallery > :not(figure),
+.breakdown-page .breakdown-gallery > :not(figure),
+.breakdown-page .breakdown-gallery > figure:has(> .player) {
+  grid-column: 1 / -1;
+}
+.breakdown-page .breakdown-gallery > a { justify-self: start; }
+.breakdown-page .breakdown-gallery > figure.protected-media,
+.breakdown-page .breakdown-gallery > figure:has(> .breakdown-status):not(:has(> .player)) {
+  /* Override the old inline natural aspect ratio while encrypted images load.
+     The image frame replaces the placeholder at the same display size. */
+  aspect-ratio: 16 / 9 !important;
+  display: grid;
+  place-items: center;
+  min-height: 0;
+  background: #161616;
+}
+.breakdown-page .breakdown-gallery .breakdown-status {
+  margin: 0;
+  padding: 12px;
+  text-align: center;
+  max-width: 100%;
+  overflow-wrap: anywhere;
+}
+@media (max-width: 650px) {
+  .project-page .project-gallery,
+  .breakdown-page .breakdown-gallery {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 20px;
+  }
+  .project-page .project-gallery > figure:last-child:nth-child(odd),
+  .breakdown-page .breakdown-gallery:not(:has(> :not(figure), > figure > .player)) > figure:last-child:nth-child(odd) {
+    grid-column: auto;
+    width: 100%;
+  }
+}
