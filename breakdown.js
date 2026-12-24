@@ -23,7 +23,7 @@
  // Public metadata never contains the private page description, original asset URLs, or password.
  function heading(title){const h=make('div','','breakdown-heading');h.append(make('p','JOHN POZO / PROJECT BREAKDOWN','eyebrow'),make('h1',title,'breakdown-title'));return h;}
  function render(payload,locked){
-  root.replaceChildren(heading(payload.title||project.title));
+  root.classList.remove('is-locked');root.replaceChildren(heading(payload.title||project.title));
   const controls=make('div','','breakdown-actions');controls.append(link('← Return to project','project.html?id='+encodeURIComponent(id)));
   if(locked){const lock=make('button','Lock breakdown','outline');lock.type='button';lock.addEventListener('click',()=>{if(dialog.open)dialog.close();lightbox.replaceChildren();showLock();});controls.append(lock)}
   root.append(controls);
@@ -47,19 +47,46 @@
   const source=safeURL(payload.source,'source');if(source){const a=link('View original breakdown on ArtStation ↗',source);a.target='_blank';a.rel='noopener noreferrer';root.append(a)}
  }
  const bytes=s=>Uint8Array.from(atob(s),v=>v.charCodeAt(0));
+ // WebCrypto must run in a secure context. Keep the project ID on the secure URL.
+ const securePage=()=>{const u=new URL(location.href);if(!['pozo3d.com','www.pozo3d.com','itspozo.github.io'].includes(u.hostname))return 'https://pozo3d.com/breakdown.html?id='+encodeURIComponent(id);u.protocol='https:';return u.href;};
+ const liveHttp=location.protocol==='http:'&&['pozo3d.com','www.pozo3d.com','itspozo.github.io'].includes(location.hostname);
+ // Resolve HTTP navigation before exposing a password field, without a redirect loop on HTTPS.
+ if(meta.locked&&liveHttp){location.replace(securePage());return;}
+ async function openPayload(password){
+   const encrypted=window.POZO_PRIVATE_BREAKDOWNS[id];
+   if(!encrypted||encrypted.v!==1)throw Error('Invalid payload');
+   const keyMaterial=await crypto.subtle.importKey('raw',password,'PBKDF2',false,['deriveKey']);
+   password.fill(0);
+   const key=await crypto.subtle.deriveKey({name:'PBKDF2',salt:bytes(encrypted.salt),iterations:encrypted.iterations,hash:'SHA-256'},keyMaterial,{name:'AES-GCM',length:256},false,['decrypt']);
+   const decoded=await crypto.subtle.decrypt({name:'AES-GCM',iv:bytes(encrypted.iv)},key,bytes(encrypted.ciphertext));
+   const data=JSON.parse(new TextDecoder().decode(decoded));
+   if(!data||!Array.isArray(data.items))throw Error('Invalid payload');
+   return data;
+ }
+
  function showLock(){
-  root.replaceChildren(heading(project.title));const panel=make('section','','breakdown-lock');
+  root.classList.add('is-locked');root.replaceChildren(heading(project.title));const panel=make('section','','breakdown-lock');
   const icon=make('div','','lock-icon');icon.setAttribute('aria-hidden','true');icon.innerHTML='<svg viewBox="0 0 32 32" width="36" height="36" fill="none" stroke="currentColor" stroke-width="1.7"><rect x="6" y="14" width="20" height="15" rx="3"/><path d="M10 14V9a6 6 0 0 1 12 0v5M16 20v4"/></svg>';
   panel.append(icon,make('h2','Protected breakdown','lock-title'),make('p','Enter the project password to view the production breakdown.','lock-copy'));
   const form=make('form','','lock-form');const label=make('label','Password');label.htmlFor='breakdown-password';const input=make('input');input.id='breakdown-password';input.type='password';input.required=true;input.autocomplete='off';input.spellcheck=false;
   const submit=make('button','Unlock project →','lock-submit');submit.type='submit';const status=make('p','','lock-status');status.setAttribute('role','status');form.append(label,input,submit,status);panel.append(form,link('← Return to project','project.html?id='+encodeURIComponent(id),'lock-back'));root.append(panel);
-  if(!window.isSecureContext||!crypto.subtle){status.textContent='Open this site using HTTPS to unlock the breakdown.';submit.disabled=true;return;}
-  form.addEventListener('submit',async e=>{e.preventDefault();submit.disabled=true;status.textContent='Unlocking…';const password=new TextEncoder().encode(input.value);input.value='';try{
-   const encrypted=window.POZO_PRIVATE_BREAKDOWNS[id];if(!encrypted||encrypted.v!==1)throw Error('Invalid payload');
-   const keyMaterial=await crypto.subtle.importKey('raw',password,'PBKDF2',false,['deriveKey']);password.fill(0);
-   const key=await crypto.subtle.deriveKey({name:'PBKDF2',salt:bytes(encrypted.salt),iterations:encrypted.iterations,hash:'SHA-256'},keyMaterial,{name:'AES-GCM',length:256},false,['decrypt']);
-   const decoded=await crypto.subtle.decrypt({name:'AES-GCM',iv:bytes(encrypted.iv)},key,bytes(encrypted.ciphertext));const data=JSON.parse(new TextDecoder().decode(decoded));render(data,true);
-  }catch{password.fill(0);status.textContent='Incorrect password or unavailable breakdown. Please try again.';submit.disabled=false;input.focus();}});
+  if(!window.isSecureContext||!window.crypto?.subtle){
+    // For insecure/embedded previews, don't let visitors type a password at all.
+    const secure=link('Open secure breakdown ↗',securePage(),'outline lock-submit secure-breakdown-link');secure.target='_blank';secure.rel='noopener noreferrer';
+    form.replaceChildren(secure,make('p','Open the HTTPS page in a browser tab before entering the password.','lock-status'));form.addEventListener('submit',e=>e.preventDefault());return;
+  }
+  let busy=false;
+  form.addEventListener('submit',async e=>{
+    e.preventDefault();if(busy)return;busy=true;submit.disabled=true;input.disabled=true;submit.textContent='Unlocking…';status.textContent='';
+    const password=new TextEncoder().encode(input.value);input.value='';let timer;
+    try{
+      const timeout=new Promise((_,reject)=>{timer=setTimeout(()=>reject(Error('unlock-timeout')),30000)});
+      const data=await Promise.race([openPayload(password),timeout]);render(data,true);
+    }catch(err){
+      status.textContent=err?.message==='unlock-timeout'?'Unlock took too long. Please try again.':'Incorrect password or unavailable breakdown. Please try again.';
+      submit.disabled=false;input.disabled=false;submit.textContent='Unlock project →';input.focus();
+    }finally{clearTimeout(timer);password.fill(0);busy=false}
+  });
  }
  if(meta.locked)showLock();else render(window.POZO_PUBLIC_BREAKDOWNS[id],false);
 })();
