@@ -1,0 +1,28 @@
+/* POZO3D V15.4 — static personal gallery covers only. */
+:is(body[data-gallery="personal"] #projects, .home-page #personal-projects) .project {
+  animation: none !important;
+  transition: none !important;
+  transform: none !important;
+  opacity: 1 !important;
+}
+
+:is(body[data-gallery="personal"] #projects, .home-page #personal-projects) .project .thumb img,
+:is(body[data-gallery="personal"] #projects, .home-page #personal-projects) .project:hover .thumb img,
+:is(body[data-gallery="personal"] #projects, .home-page #personal-projects) .project:focus-visible .thumb img {
+  animation: none !important;
+  transition: none !important;
+  transform: none !important;
+  filter: none !important;
+}
+
+/* Keep the useful View project cue without sliding/fading it in. */
+:is(body[data-gallery="personal"] #projects, .home-page #personal-projects) .project .thumb::after {
+  animation: none !important;
+  transition: none !important;
+  transform: none !important;
+}
+
+/* Defense in depth: gallery cards never display motion previews. */
+:is(body[data-gallery="personal"] #projects, .home-page #personal-projects) .project .motion-preview-video {
+  display: none !important;
+}
