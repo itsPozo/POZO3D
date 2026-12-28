@@ -40,3 +40,29 @@
   .motion-preview-controls { display: none; }
   #projects .project .thumb > .motion-preview-video { display: none; transition: none; }
 }
+
+/* V15.1 — uniform homepage cards; no full-width projects. */
+.home-page #work,
+.home-page #personal {
+  width: 100%;
+  max-width: 1640px;
+  margin-inline: auto;
+}
+.home-page #projects.home-featured,
+.home-page #personal-projects.home-personal {
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+}
+.home-page #projects.home-featured > .project,
+.home-page #personal-projects.home-personal > .project {
+  grid-column: auto;
+}
+.home-page #projects.home-featured > .project .thumb,
+.home-page #personal-projects.home-personal > .project .thumb {
+  aspect-ratio: 16 / 9;
+}
+@media (max-width: 650px) {
+  .home-page #projects.home-featured,
+  .home-page #personal-projects.home-personal {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
