@@ -1,4 +1,4 @@
-/* POZO3D V15.2 — silent, local previews on professional cards only. */
+/* POZO3D V15.3 — silent, local previews on professional cards only. */
 (() => {
   'use strict';
   const home = document.body.classList.contains('home-page');
@@ -8,7 +8,7 @@
 
   // Explicit public-project allowlist: never point at a protected breakdown.
   // Add a matching silent MP4 under media/project-previews/ for future previews.
-  const previewIds = new Set(['BavPq9', 'EYzZmq', 'QxWeqr', 'o09yaL', 'V8BbAR', 'WXoO8J', 'Ze8x20', 'aon4rJ']);
+  const previewIds = new Set(['BavPq9', 'EYzZmq', 'QxWeqr', 'o09yaL', 'V8BbAR', 'WXoO8J', 'Ze8x20', 'aon4rJ', 'XgY5Nl']);
   const storageKey = 'pozo3d-previews-paused';
   const reduced = matchMedia('(prefers-reduced-motion: reduce)');
   const desktop = matchMedia('(min-width: 761px) and (hover: hover) and (pointer: fine)');
@@ -85,7 +85,7 @@
     v.addEventListener('error', () => fail(s));
     s.video = v;
     s.thumb.append(v);
-    v.src = 'media/project-previews/' + encodeURIComponent(s.id) + '.mp4';
+    v.src = 'media/project-previews/' + encodeURIComponent(s.id) + '.mp4' + (s.id === 'Ze8x20' ? '?v=15.3' : '');
     return v;
   }
 

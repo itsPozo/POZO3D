@@ -41,16 +41,18 @@
   #projects .project .thumb > .motion-preview-video { display: none; transition: none; }
 }
 
-/* V15.1 — uniform homepage cards; no full-width projects. */
+/* V15.3 — fluid, balanced homepage galleries with modest side gutters. */
 .home-page #work,
 .home-page #personal {
   width: 100%;
-  max-width: 1640px;
+  max-width: none;
+  padding-inline: clamp(16px, 4vw, 144px);
   margin-inline: auto;
 }
 .home-page #projects.home-featured,
 .home-page #personal-projects.home-personal {
   grid-template-columns: repeat(2, minmax(0, 1fr));
+  column-gap: clamp(14px, 1vw, 26px);
 }
 .home-page #projects.home-featured > .project,
 .home-page #personal-projects.home-personal > .project {
@@ -59,6 +61,12 @@
 .home-page #projects.home-featured > .project .thumb,
 .home-page #personal-projects.home-personal > .project .thumb {
   aspect-ratio: 16 / 9;
+}
+@media (min-width: 2200px) {
+  .home-page #projects.home-featured,
+  .home-page #personal-projects.home-personal {
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+  }
 }
 @media (max-width: 650px) {
   .home-page #projects.home-featured,
