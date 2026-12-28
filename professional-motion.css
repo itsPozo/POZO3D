@@ -1,0 +1,42 @@
+/* V15: preserve existing covers, cards, dimensions and labels. */
+.motion-preview-controls {
+  display: flex;
+  justify-content: flex-end;
+  margin: 0 0 10px;
+}
+.motion-preview-controls[hidden] { display: none; }
+.motion-preview-toggle {
+  appearance: none;
+  border: 1px solid #444;
+  background: transparent;
+  color: #bdbdbd;
+  font: inherit;
+  font-size: 12px;
+  line-height: 1.4;
+  padding: 7px 11px;
+  cursor: pointer;
+}
+.motion-preview-toggle:hover,
+.motion-preview-toggle:focus-visible {
+  color: var(--ink, #f4f2ed);
+  border-color: var(--accent, #4285ff);
+}
+.motion-preview-toggle:focus-visible { outline: 2px solid var(--accent, #4285ff); outline-offset: 3px; }
+#projects .project .thumb > .motion-preview-video {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  object-position: center;
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity .24s ease;
+  background: #101010;
+  z-index: 0;
+}
+#projects .project.is-motion-playing .thumb > .motion-preview-video { opacity: 1; }
+@media (max-width: 760px), (hover: none), (pointer: coarse), (prefers-reduced-motion: reduce) {
+  .motion-preview-controls { display: none; }
+  #projects .project .thumb > .motion-preview-video { display: none; transition: none; }
+}
