@@ -1,10 +1,9 @@
-/* POZO3D V15.3 — silent, local previews on professional cards only. */
+/* POZO3D V16 — silent, local previews on homepage professional cards only. */
 (() => {
   'use strict';
   const home = document.body.classList.contains('home-page');
-  const archive = document.body.dataset.gallery === 'professional';
   const grid = document.getElementById('projects');
-  if ((!home && !archive) || !grid || !window.IntersectionObserver || !window.MutationObserver) return;
+  if (!home || !grid || !window.IntersectionObserver || !window.MutationObserver) return;
 
   // Explicit public-project allowlist: never point at a protected breakdown.
   // Add a matching silent MP4 under media/project-previews/ for future previews.
@@ -62,14 +61,14 @@
     v.muted = true;
     v.defaultMuted = true;
     v.playsInline = true;
-    v.loop = home;
+    v.loop = true;
     v.preload = 'none';
     v.tabIndex = -1;
     v.setAttribute('aria-hidden', 'true');
     v.setAttribute('muted', '');
     v.setAttribute('playsinline', '');
     v.addEventListener('playing', () => {
-      if (active === s && allowed() && eligible(s) && (home || s.hover || s.focus)) {
+      if (active === s && allowed() && eligible(s)) {
         s.card.classList.add('is-motion-playing');
       } else {
         v.pause();
@@ -77,7 +76,7 @@
     });
     v.addEventListener('pause', () => s.card.classList.remove('is-motion-playing'));
     v.addEventListener('ended', () => {
-      // Archive previews play once per hover/focus; homepage previews loop.
+      // Restore the static cover if playback ends unexpectedly.
       s.finished = true;
       if (active === s) stop();
       choose();
@@ -85,7 +84,7 @@
     v.addEventListener('error', () => fail(s));
     s.video = v;
     s.thumb.append(v);
-    v.src = 'media/project-previews/' + encodeURIComponent(s.id) + '.mp4' + (s.id === 'Ze8x20' ? '?v=15.3' : '');
+    v.src = 'media/project-previews/' + encodeURIComponent(s.id) + '.mp4' + (s.id === 'Ze8x20' ? '?v=16' : '');
     return v;
   }
 
@@ -108,7 +107,6 @@
   function choose() {
     if (!allowed()) { stop(); return; }
     let candidates = [...states.values()].filter(eligible);
-    if (!home) candidates = candidates.filter(s => s.hover || s.focus);
     // One video at a time, preferring an intentional hover/focus, then visibility.
     candidates.sort((a, b) =>
       Number(b.hover || b.focus) - Number(a.hover || a.focus) ||

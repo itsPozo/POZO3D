@@ -1,0 +1,64 @@
+/* POZO3D V16 — recommendations, scoped to About. */
+.about-page .recommendation-grid {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: clamp(16px, 2vw, 24px);
+}
+.about-page .recommendation-card {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+  margin: 0;
+  padding: clamp(20px, 2.5vw, 32px);
+  border: 1px solid #343434;
+  border-top: 2px solid var(--accent, #4285ff);
+  background: #171717;
+}
+.about-page .recommendation-card blockquote {
+  margin: 0;
+  padding: 0;
+  border: 0;
+  flex: 1;
+}
+.about-page .recommendation-card blockquote p {
+  margin: 0 0 24px;
+  color: var(--ink, #f4f2ed);
+  font-size: clamp(15px, 1.25vw, 18px);
+  line-height: 1.65;
+}
+.about-page .recommendation-card figcaption {
+  display: grid;
+  gap: 5px;
+  border-top: 1px solid #393939;
+  padding-top: 17px;
+}
+.about-page .recommendation-card figcaption strong {
+  font-size: 16px;
+  color: var(--ink, #f4f2ed);
+}
+.about-page .recommendation-card figcaption span {
+  font-size: 13px;
+  line-height: 1.45;
+  color: #bdbdbd;
+}
+.about-page .recommendation-card figcaption small {
+  color: var(--muted, #aaa);
+  font-size: 12px;
+  line-height: 1.45;
+}
+.about-page .recommendation-contact-email {
+  color: var(--muted, #aaa);
+  overflow-wrap: anywhere;
+  font-size: 14px;
+}
+.about-page .recommendation-contact-email:hover {
+  color: var(--accent, #4285ff);
+}
+@media (max-width: 900px) {
+  .about-page .recommendation-grid {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .about-page .recommendation-card blockquote p {
+    margin-bottom: 18px;
+  }
+}

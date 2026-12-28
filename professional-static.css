@@ -1,0 +1,28 @@
+/* POZO3D V15.5 — static professional archive covers only. */
+body[data-gallery="professional"] #projects .project {
+  animation: none !important;
+  transition: none !important;
+  transform: none !important;
+  opacity: 1 !important;
+}
+
+body[data-gallery="professional"] #projects .project .thumb img,
+body[data-gallery="professional"] #projects .project:hover .thumb img,
+body[data-gallery="professional"] #projects .project:focus-visible .thumb img {
+  animation: none !important;
+  transition: none !important;
+  transform: none !important;
+  filter: none !important;
+}
+
+/* Keep the useful View project cue without sliding/fading it in. */
+body[data-gallery="professional"] #projects .project .thumb::after {
+  animation: none !important;
+  transition: none !important;
+  transform: none !important;
+}
+
+/* Defense in depth: gallery cards never display motion previews. */
+body[data-gallery="professional"] #projects .project .motion-preview-video {
+  display: none !important;
+}
