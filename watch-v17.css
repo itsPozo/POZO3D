@@ -1,0 +1,27 @@
+/* POZO3D V17 — detail page only. */
+.project-page .project-hero.v17-clean-render img {
+  object-fit: contain;
+  object-position: center;
+}
+.project-page .v17-native-player {
+  display: block;
+  width: 100%;
+  aspect-ratio: 16 / 9;
+  height: auto;
+  object-fit: contain;
+  background: #090909;
+}
+.project-page .v17-video-error {
+  color: #bdbdbd;
+  font-size: 14px;
+  padding: 12px 0;
+}
+.project-page .v17-video-error[hidden] { display: none; }
+.project-page .v17-inline-frame {
+  display: block;
+  width: 100%;
+  height: auto;
+  aspect-ratio: 16 / 9;
+  border: 0;
+  background: #111;
+}
