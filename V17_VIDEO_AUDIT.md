@@ -37,4 +37,4 @@ Protected Apple Event 2024, Apple 2026 Accessories, and BUCK are unchanged.
 
 ## Banners
 
-Reviewed all 62 personal covers. Four had an obvious redundant printed title. The following individually visually checked source renders are used on the open detail page: M14 (shot04); M9 (shot05); Aliens Power Loader (shot01 beauty render); Fidget Cube (original turntable poster). Archive cards are unchanged. Exact source paths are in watch-v17.js.
+Reviewed all 62 personal covers. Four had an obvious redundant printed title. The following individually visually checked source renders are used on the open detail page: M14 (shot04); M9 (shot05); Aliens Power Loader (shot01 beauty render); Fidget Cube (original turntable poster). V17.1 uses these same four clean renders for static Personal Work cards and the existing Aliens homepage card. Exact source paths are in watch-v17.js.
