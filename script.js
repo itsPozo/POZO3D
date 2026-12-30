@@ -171,13 +171,11 @@ if(document.querySelector('#project-page')){
  const categories=['All',...knownCategories.filter(cat=>categorySet.has(cat)),...[...categorySet].filter(cat=>cat!=='Personal'&&!knownCategories.includes(cat))];
  const categoryButtons=[];
  const studioButtons=Array.from(document.querySelectorAll('.studio-name[data-studio]'));
- const select=kind==='professional'?document.createElement('select'):null;
  const refresh=()=>{
    const term=search.value.trim().toLowerCase();
    render(grid,list.filter(p=>(category==='All'||p[2]===category)&&(studio==='All studios'||studioTags(p).includes(studio))&&(!term||[p[0],p[1],p[2],...studioTags(p)].join(' ').toLowerCase().includes(term)||String(p[5]||'').toLowerCase().includes(term))));
    categoryButtons.forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.category===category)));
    studioButtons.forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.studio===studio)));
-   if(select)select.value=studio;
  };
  const setStudio=value=>{studio=studio===value?'All studios':value;refresh();};
  search.oninput=refresh;
@@ -185,12 +183,9 @@ if(document.querySelector('#project-page')){
    const b=document.createElement('button');b.type='button';b.dataset.category=cat;b.textContent=cat==='Film'?'Film & TV':cat;
    b.onclick=()=>{category=cat;refresh();};filters.append(b);categoryButtons.push(b);
  }
- if(select){
-   select.className='studio-filter';select.setAttribute('aria-label','Filter by studio');
-   const available=[...new Set(list.flatMap(studioTags))].sort((a,b)=>a.localeCompare(b));
-   for(const value of ['All studios',...available]){const option=document.createElement('option');option.value=value;option.textContent=value;select.append(option);}
-   select.onchange=()=>{studio=select.value;refresh();};filters.append(select);
-   studioButtons.forEach(b=>{b.disabled=!available.includes(b.dataset.studio);b.onclick=()=>setStudio(b.dataset.studio);});
+ if(kind==='professional'){
+   const available=new Set(list.flatMap(studioTags));
+   studioButtons.forEach(b=>{b.disabled=!available.has(b.dataset.studio);b.onclick=()=>setStudio(b.dataset.studio);});
  }
  refresh();
 }else{
