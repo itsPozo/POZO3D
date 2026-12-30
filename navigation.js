@@ -35,7 +35,7 @@
      let current=sections[0]?.id;
      for(const section of sections)if(section.el.getBoundingClientRect().top<=threshold)current=section.id;
      if(window.scrollY+window.innerHeight>=document.documentElement.scrollHeight-12)current='contact';
-     const href={reel:'#reel',work:'#work',personal:'personal.html',about:'about.html',contact:'#contact'}[current];
+     const href={reel:'#reel',work:'professional.html',personal:'personal.html',about:'about.html',contact:'#contact'}[current];
      selectActive(links.find(a=>a.getAttribute('href')===href));
    }
  };
