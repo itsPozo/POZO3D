@@ -29,7 +29,7 @@
  const sections=home?['reel','work','personal','about','contact'].map(id=>({id,el:document.getElementById(id)})).filter(x=>x.el):[];
  let pending=false;
  const update=()=>{
-   pending=false;header.classList.toggle('nav-scrolled',window.scrollY>28);
+   pending=false;header.classList.toggle('nav-scrolled',window.scrollY>(home?0:28));
    if(home){
      const threshold=header.getBoundingClientRect().height+Math.min(120,window.innerHeight*.16);
      let current=sections[0]?.id;
