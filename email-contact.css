@@ -1,23 +1,28 @@
-/* POZO3D V18.1: email contact split link and webmail options. */
-.email-contact{position:relative;display:inline-flex;align-items:center;gap:5px;min-width:0;vertical-align:middle}
-.email-contact .email-options{position:relative;display:inline-block;margin:0;padding:0}
-.email-contact .email-options summary{list-style:none;cursor:pointer;display:grid;place-items:center;width:30px;height:36px;background:none;color:inherit;border:1px solid transparent;border-radius:2px;user-select:none}
-.email-contact .email-options summary::-webkit-details-marker{display:none}
-.email-contact .email-options summary::before{content:"";width:7px;height:7px;border-right:1.5px solid currentColor;border-bottom:1.5px solid currentColor;transform:rotate(45deg) translateY(-2px)}
-.email-contact .email-options[open] summary::before{transform:rotate(225deg) translateY(-2px)}
-.email-contact .email-options summary:hover,.email-contact .email-options summary:focus-visible{color:var(--accent,#4285ff);border-color:currentColor;outline:none}
-.email-contact .email-options summary:focus-visible{outline:2px solid var(--accent,#4285ff);outline-offset:2px}
-.email-contact .email-provider-panel{position:absolute;top:calc(100% + 6px);left:0;z-index:30;display:grid;gap:2px;width:min(235px,calc(100vw - 32px));padding:7px;border:1px solid #404040;background:#191919;box-shadow:0 10px 28px #0008;color:var(--ink,#f4f2ed);font-size:14px;line-height:1.3}
-.email-contact.email-open-up .email-provider-panel{top:auto;bottom:calc(100% + 6px);left:0}
-.email-contact .email-options:not([open]) .email-provider-panel{display:none}
-.email-contact .email-provider-panel a,.email-contact .email-provider-panel button{display:block;width:100%;padding:10px 12px;margin:0;font:inherit;letter-spacing:normal;text-transform:none;color:inherit;text-align:left;text-decoration:none;background:none;border:0;cursor:pointer;box-sizing:border-box}
-.email-contact .email-provider-panel a:hover,.email-contact .email-provider-panel button:hover{background:#282828;color:var(--accent,#4285ff)}
-.email-contact .email-provider-panel a:focus-visible,.email-contact .email-provider-panel button:focus-visible{outline:2px solid var(--accent,#4285ff);outline-offset:-2px}
-.email-contact .email-provider-panel .email-copy{border-top:1px solid #393939;margin-top:4px}
-@media(max-width:650px){
- .email-contact .email-options summary{width:44px;height:44px}
- .email-contact .email-provider-panel{width:min(235px,calc(100vw - 40px))}
- .email-contact .email-provider-panel a,.email-contact .email-provider-panel button{min-height:44px}
+/* POZO3D V18.2.5 — a single email-copy control, no provider menu. */
+.email-copy-button:not(.outline) {
+  appearance: none;
+  background: transparent;
+  border: 0;
+  padding: 0;
+  margin: 0;
+  color: inherit;
+  font: inherit;
+  text-align: left;
+  cursor: pointer;
 }
-
-.email-contact .email-provider-panel [hidden]{display:none!important}
+.email-copy-button:not(.outline):hover,
+.email-copy-button:not(.outline)[data-copied="true"] {
+  color: var(--accent, #4285ff);
+}
+.email-copy-button:focus-visible {
+  outline: 2px solid var(--accent, #4285ff);
+  outline-offset: 5px;
+}
+.email-copy-button[data-copied="true"] { white-space: nowrap; }
+.email-copy-status {
+  position: absolute;
+  width: 1px; height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
