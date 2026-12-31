@@ -55,7 +55,7 @@
       zoom.type='button';zoom.setAttribute('aria-label','View '+label+' at full size');
       const img=create('img');img.alt=label;img.loading='lazy';img.decoding='async';
       img.addEventListener('error',()=>{figure.remove();if(!gallery.querySelector('figure'))empty();});
-      zoom.append(img);figure.append(zoom,create('figcaption','',label));gallery.append(figure);
+      zoom.append(img);figure.append(zoom);gallery.append(figure);
       img.src=src;
       zoom.addEventListener('click',()=>{
         const full=create('img','lightbox-image');full.alt=label;full.src=src;

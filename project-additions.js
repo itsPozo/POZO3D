@@ -298,7 +298,7 @@
       });
       im.src=src;
       b.append(im);
-      fig.append(b,node('figcaption','',label));
+      fig.append(b); // Retain image alt and full-size labels, without a visible caption.
       grid.append(fig);
       b.addEventListener('click',()=>{
         const dlg=document.querySelector('#detail');
