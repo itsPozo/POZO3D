@@ -1,0 +1,80 @@
+/* POZO3D V18.2.9 — previous reel dropdown, matching the site UI */
+.reel-archive {
+  position: relative;
+  width: fit-content;
+  max-width: 100%;
+}
+.reel-archive > summary {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  cursor: pointer;
+  list-style: none;
+  width: fit-content;
+  max-width: 100%;
+  padding-block: 4px;
+  min-height: 44px;
+}
+.reel-archive > summary::-webkit-details-marker { display: none; }
+.reel-archive > summary h2 { margin: 0; }
+.reel-archive > summary::after {
+  content: "";
+  flex: 0 0 auto;
+  width: 9px;
+  height: 9px;
+  border-right: 2px solid var(--accent, #4285ff);
+  border-bottom: 2px solid var(--accent, #4285ff);
+  transform: rotate(45deg);
+  margin-top: -5px;
+  transition: transform 150ms ease;
+}
+.reel-archive[open] > summary::after {
+  transform: rotate(225deg);
+  margin-top: 5px;
+}
+.reel-archive > summary:hover h2 {
+  color: var(--accent, #4285ff);
+}
+.reel-archive > summary:focus-visible,
+.reel-archive-list a:focus-visible {
+  outline: 2px solid var(--accent, #4285ff);
+  outline-offset: 3px;
+}
+.reel-archive-list {
+  position: absolute;
+  z-index: 10;
+  top: calc(100% + 7px);
+  left: 0;
+  width: max-content;
+  min-width: min(230px, 65vw);
+  max-width: calc(100vw - 56px);
+  list-style: none;
+  padding: 5px;
+  margin: 0;
+  background: #181818;
+  border: 1px solid #404040;
+  box-shadow: 0 10px 24px #0006;
+}
+.reel-archive-list li { margin: 0; padding: 0; }
+.reel-archive-list a {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 24px;
+  min-height: 44px;
+  padding: 10px 13px;
+  color: var(--ink, #f4f2ed);
+  background: transparent;
+  font-size: 15px;
+  font-weight: 500;
+  text-decoration: none;
+}
+.reel-archive-list a:hover {
+  color: var(--accent, #4285ff);
+  background: #222;
+}
+.reel-archive-list a span { color: #aaa; }
+#detail-content > .reel-archive { margin-bottom: 16px; }
+@media (prefers-reduced-motion: reduce) {
+  .reel-archive > summary::after { transition: none; }
+}

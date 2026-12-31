@@ -1,4 +1,4 @@
-/* POZO3D V16 — silent, local previews on homepage professional cards only. */
+/* POZO3D V18.2.8 — silent, hover/focus-only previews on homepage professional cards. */
 (() => {
   'use strict';
   const home = document.body.classList.contains('home-page');
@@ -29,7 +29,7 @@
 
   const supported = () => desktop.matches && !reduced.matches && !connection?.saveData;
   const allowed = () => supported() && !paused && !document.hidden && !dialog?.open;
-  const eligible = s => !s.failed && !s.finished && s.card.isConnected && s.ratio >= 0.25;
+  const eligible = s => !s.failed && !s.finished && s.card.isConnected && s.ratio >= 0.25 && (s.hover || s.focus);
   const updateControls = () => {
     controls.hidden = !supported() || ![...states.values()].some(s => !s.failed);
     toggle.textContent = paused ? 'Play previews' : 'Pause previews';
@@ -107,9 +107,10 @@
   function choose() {
     if (!allowed()) { stop(); return; }
     let candidates = [...states.values()].filter(eligible);
-    // One video at a time, preferring an intentional hover/focus, then visibility.
+    // Only intentional hover or keyboard focus can request a preview.
+    // Visibility alone never triggers playback; hover takes priority over focus.
     candidates.sort((a, b) =>
-      Number(b.hover || b.focus) - Number(a.hover || a.focus) ||
+      Number(b.hover) - Number(a.hover) ||
       b.ratio - a.ratio);
     const next = candidates[0] || null;
     if (next !== active) start(next);
