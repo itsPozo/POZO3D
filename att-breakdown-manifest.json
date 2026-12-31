@@ -5,13 +5,19 @@ layout: null
 {%- assign first = true -%}
 {%- assign images = site.static_files | sort: "path" -%}
 {%- for file in images -%}
-  {%- if file.path contains '/images/project-media/9NYbGW/breakdown/' -%}
-    {%- assign name = file.path | remove_first: '/images/project-media/9NYbGW/breakdown/' -%}
-    {%- assign ext = file.extname | downcase -%}
-    {%- unless name contains '/' -%}
+  {%- assign path = file.path | remove_first: '/' -%}
+  {%- assign filename = '' -%}
+  {%- if path contains 'images/project-media/9NYbGW/breakdown/' -%}
+    {%- assign filename = path | remove_first: 'images/project-media/9NYbGW/breakdown/' -%}
+  {%- elsif path contains 'project-media/9NYbGW/breakdown/' -%}
+    {%- assign filename = path | remove_first: 'project-media/9NYbGW/breakdown/' -%}
+  {%- endif -%}
+  {%- assign ext = file.extname | downcase -%}
+  {%- if filename != '' -%}
+    {%- unless filename contains '/' -%}
       {%- if ext == '.jpg' or ext == '.jpeg' or ext == '.png' or ext == '.webp' or ext == '.avif' or ext == '.gif' -%}
         {%- unless first -%},{%- endunless -%}
-        {{- name | jsonify -}}
+        {{- path | jsonify -}}
         {%- assign first = false -%}
       {%- endif -%}
     {%- endunless -%}

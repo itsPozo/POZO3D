@@ -20,7 +20,14 @@ const slug=s=>s.toLowerCase().replace(/[^a-z0-9]+/g,'-').replace(/^-|-$/g,'');
 const personalIds={'Sumo Wrestler Toy':'Ov9VQK','B1-series battle droid':'WXPKAv','Aliens Power Loader':'YBmxNq','Gameboy Advance SP':'18yVGK'};
 const professional=projects.concat(extra.map(([t,s,c])=>[t,s.trim(),c,'','','',false]));
 const personal=personalNames.map(t=>[t,'Personal work','Personal',personalIds[t]||'','','',false]);
-const imported=window.PORTFOLIO||[];
+// Local professional project: approved production footage and user-supplied assets.
+const hondaId='honda-happy-honda-days';
+const hondaProject={
+ id:hondaId,title:'Honda | Happy Honda Days',kind:'professional',studio:'JAMM',
+ category:'Advertising',description:'I was responsible for look development, layout, previs, texturing, and modeling.',
+ assets:[],breakdowns:[],private:false
+};
+const imported=[...(window.PORTFOLIO||[]).filter(p=>p.id!==hondaId),hondaProject];
 const oldProfessional=[...professional];
 professional.length=0; personal.length=0;
 for(const d of imported){const isPersonal=d.kind==='personal';const old=oldProfessional.find(p=>p[3]===d.id)||oldProfessional.find(p=>slug(p[0])===slug(d.title));const p=[d.title,isPersonal?'Personal work':(old?.[1]||d.studio||''),isPersonal?'Personal':(old?.[2]||d.category||'Other'),d.id,old?.[4]||'',d.description||old?.[5]||'',false];p.media=d.assets;p.private=d.private;p.breakdowns=d.breakdowns;(isPersonal?personal:professional).push(p);}
@@ -33,7 +40,7 @@ const studioCredits={
   'L4eVkA':'Magnit / Apple'
 };
 for(const p of professional){if(studioCredits[p[3]])p[1]=studioCredits[p[3]];}
-const preferredIds=['XgY5Nl','Ze8x20','BavPq9','EYzZmq','QxWeqr','L4eVkA','aon4rJ'];
+const preferredIds=[hondaId,'XgY5Nl','Ze8x20','BavPq9','EYzZmq','QxWeqr','L4eVkA','aon4rJ'];
 const featuredRank=new Map(preferredIds.map((id,i)=>[id,i]));
 professional.sort((a,b)=>(featuredRank.get(a[3])??preferredIds.length)-(featuredRank.get(b[3])??preferredIds.length));
 const protectedIds=new Set(['L4eVkA','mODmEY','ob4xN4']);
@@ -81,7 +88,7 @@ function loadImage(img,urls,fail=()=>{},defer=false){
  if(defer&&'IntersectionObserver' in window){const io=new IntersectionObserver(entries=>{if(entries.some(e=>e.isIntersecting)){io.disconnect();next()}},{rootMargin:'350px'});io.observe(img)}else next();
 }
 function imageFor(p,img,full=false,defer=false){
- const promo=promos[p[3]],local=window.POZO_MEDIA?.[p[3]]?.hero,cover=window.POZO_COVERS?.[p[3]];
+ const promo=promos[p[3]],local=p[3]===hondaId?'images/project-covers/honda-happy-honda-days.jpg':window.POZO_MEDIA?.[p[3]]?.hero,cover=window.POZO_COVERS?.[p[3]];
  const urls=[local,cover,window.POZO_COVER_FALLBACKS?.[p[3]],...(promo?[promo.image,promo.fallback]:[]),...(p.media||[]).filter(a=>a.image).flatMap(a=>sources(a,full))];
  if(p[4])urls.push(...['maxresdefault','sddefault','hqdefault'].map(q=>'https://i.ytimg.com/vi/'+p[4]+'/'+q+'.jpg'));
  loadImage(img,urls,()=>img.remove(),defer)
@@ -97,7 +104,7 @@ function projectPage(){
  const all=[...professional,...personal],p=all.find(x=>key(x)===new URLSearchParams(location.search).get('id')),root=document.querySelector('#project-page');if(!p){root.textContent='Project not found.';return}
  document.title=p[0]+' — John Pozo';const el=(tag,txt,cls)=>{const n=document.createElement(tag);n.textContent=txt||'';if(cls)n.className=cls;return n};const personalWork=p[2]==='Personal';
  const back=el('a','← ALL WORK','back-link');back.href=personalWork?'personal.html':'professional.html';document.querySelector('header').prepend(back);
- const hero=el('div','','project-hero');const img=new Image();img.alt=p[0];hero.append(img);img.decoding='async';imageFor(p,img,true);const overlay=el('div','','hero-overlay');const years={XgY5Nl:'2023',Ze8x20:'2022',L4eVkA:'2024',aon4rJ:'2024'};const year=years[p[3]]||'';overlay.append(el('p',[p[1],year].filter(Boolean).join(' / '),'eyebrow'),el('h1',p[3]==='aon4rJ'?'SHŌGUN.':p[0]));hero.append(overlay);if(promos[p[3]]){const attribution=el('a',promos[p[3]].label,'promo-credit');attribution.hidden=true;img.addEventListener('load',()=>{attribution.hidden=![promos[p[3]].image,promos[p[3]].fallback].includes(img.src)||img.naturalWidth<320;});attribution.href=promos[p[3]].page;attribution.target='_blank';attribution.rel='noopener';hero.append(attribution);}root.append(hero);
+ const hero=el('div','','project-hero');const img=new Image();img.alt=p[0];hero.append(img);img.decoding='async';imageFor(p,img,true);const overlay=el('div','','hero-overlay');const years={[hondaId]:'2026',XgY5Nl:'2023',Ze8x20:'2022',L4eVkA:'2024',aon4rJ:'2024'};const year=years[p[3]]||'';overlay.append(el('p',[p[1],year].filter(Boolean).join(' / '),'eyebrow'),el('h1',p[3]==='aon4rJ'?'SHŌGUN.':p[0]));hero.append(overlay);if(promos[p[3]]){const attribution=el('a',promos[p[3]].label,'promo-credit');attribution.hidden=true;img.addEventListener('load',()=>{attribution.hidden=![promos[p[3]].image,promos[p[3]].fallback].includes(img.src)||img.naturalWidth<320;});attribution.href=promos[p[3]].page;attribution.target='_blank';attribution.rel='noopener';hero.append(attribution);}root.append(hero);
  const body=el('div','','project-body');root.append(body);
  const bd=window.POZO_BREAKDOWN_INDEX?.[p[3]];
  const breakdownHref=()=>{const path='breakdown.html?id='+encodeURIComponent(p[3]);if(bd?.locked&&location.protocol==='http:'&&['pozo3d.com','www.pozo3d.com','itspozo.github.io'].includes(location.hostname)){const url=new URL(path,location.href);url.protocol='https:';return url.href;}return path;};
@@ -107,7 +114,7 @@ function projectPage(){
  }
  if(!personalWork){const credits=el('div','','credits');for(const [label,value] of [['Studio',p[1]],['Production',p[2]==='Film'?'Film & Television':p[2]],['Role',p[3]==='L4eVkA'?'Lighting':''],['Release',year]]){if(!value)continue;const cell=el('div');cell.append(el('small',label),el('strong',value));credits.append(cell)}body.append(credits);}
  const heading=t=>{const h=el('h2',t);h.append(el('span','.'));return h};if(p[5]){body.append(heading('THE PROJECT'));const desc=el('p','','detail-text');appendLinkedText(desc,p[5]);body.append(desc);}
- if(bd&&!personalWork){const actions=el('div','','project-breakdown-actions');const b=el('a','View project breakdown →','outline breakdown-cta');b.href=breakdownHref();actions.append(b);body.append(actions);}
+ if((bd||p[3]===hondaId)&&!personalWork){const actions=el('div','','project-breakdown-actions');const b=el('a',p[3]===hondaId?'View asset breakdown →':'View project breakdown →','outline breakdown-cta');b.href=p[3]===hondaId?'honda-breakdown.html':breakdownHref();actions.append(b);body.append(actions);}
  const modelEntries=(p.media||[]).filter(a=>a.video?.includes('sketchfab.com/models/'));
  const seenModels=new Set();
  const models=modelEntries.filter(a=>{if(seenModels.has(a.video))return false;seenModels.add(a.video);return true}).map((a,i)=>[a.video,a.caption||p[0]+(modelEntries.length>1?' — model '+(i+1):'')]);
@@ -129,6 +136,21 @@ function projectPage(){
    }
  }
  renderMedia(videos,false);renderMedia(models,true);
+ if(p[3]===hondaId){
+   const section=el('section','','films');
+   section.setAttribute('aria-label','Honda gingerbread production clips');
+   body.append(heading('WATCH'),section);
+   for(const [i,label] of ['Gingerbread sequence 01','Gingerbread sequence 02'].entries()){
+     const stem='media/honda-gingerbread/gingerbread-'+String(i+1).padStart(2,'0');
+     const block=el('figure','','film-block');block.style.margin='0 0 32px';
+     const video=el('video','','player');
+     video.controls=true;video.playsInline=true;video.preload='none';video.muted=true;video.defaultMuted=true;
+     video.poster=stem+'.jpg';video.src=stem+'.mp4';video.style.objectFit='contain';
+     video.setAttribute('aria-label',label);
+     video.addEventListener('play',()=>{for(const other of section.querySelectorAll('video'))if(other!==video)other.pause();});
+     const cap=el('figcaption',label,'media-link');block.append(video,cap);section.append(block);
+   }
+ }
  // Original ArtStation-rendered turntables and poster images, bundled locally.
  const turntables=(p.media||[]).filter(a=>a.turntable&&a.poster);
  if(turntables.length){
@@ -154,8 +176,7 @@ function projectPage(){
    zoom.onclick=()=>{content.replaceChildren();const full=new Image();full.alt=im.alt;full.className='lightbox-image';content.append(full);const view=el('a','Open source image ↗','outline');view.href=im.currentSrc||im.src;view.target='_blank';view.rel='noopener';content.append(view);loadImage(full,[local,...sources(a,true),im.currentSrc||im.src],()=>{full.remove()});dialog.showModal()};
  }pending.forEach(fn=>fn())}
  if(p[3]==='EYzZmq'){const spot=el('a','Watch the original spot on iSpot ↗','outline');spot.href='https://www.ispot.tv/ad/Swt_/target-its-in-the-bag-song-by-raye';spot.target='_blank';spot.rel='noopener';body.append(spot)}
- const original=el('a',['WXoO8J','9NYbGW','oAvaZw'].includes(p[3])?'Watch original project on ArtStation ↗':'View original project ↗','outline');original.href=link(p);original.target='_blank';original.rel='noopener';body.append(original);if(!bd)for(const url of p.breakdowns||[]){const a=el('a',p.private?'🔒 View technical breakdown ↗':'View technical breakdown ↗','outline');a.href=url;a.target='_blank';a.rel='noopener';body.append(a)}
- const list=personalWork?personal:professional,next=list[(list.indexOf(p)+1)%list.length];const n=el('a','','next-project');n.href='project.html?id='+encodeURIComponent(key(next));const ni=new Image();ni.alt='';n.append(ni,el('div','NEXT PROJECT / '+next[0]+' ↗'));body.append(n);imageFor(next,ni,false,true)
+ if(p[3]!==hondaId){const original=el('a',['WXoO8J','9NYbGW','oAvaZw'].includes(p[3])?'Watch original project on ArtStation ↗':'View original project ↗','outline');original.href=link(p);original.target='_blank';original.rel='noopener';body.append(original);if(!bd)for(const url of p.breakdowns||[]){const a=el('a',p.private?'🔒 View technical breakdown ↗':'View technical breakdown ↗','outline');a.href=url;a.target='_blank';a.rel='noopener';body.append(a)}}
 }
 function render(grid,list,home=false){const items=list.map((p,i)=>card(p,home&&[0,6].includes(i)));grid.replaceChildren(...items.map(x=>x[0]));items.forEach(x=>x[1]());if(!items.length)grid.append(Object.assign(document.createElement('p'),{textContent:'No matching projects.'}));if('IntersectionObserver'in window&&!matchMedia('(prefers-reduced-motion: reduce)').matches){const observer=new IntersectionObserver(entries=>entries.forEach(e=>{if(e.isIntersecting){e.target.classList.add('visible');observer.unobserve(e.target)}}),{threshold:.08});grid.querySelectorAll('.project').forEach(c=>{c.classList.add('reveal');observer.observe(c)})}}
 const grid=document.querySelector('#projects'),kind=document.body.dataset.gallery;

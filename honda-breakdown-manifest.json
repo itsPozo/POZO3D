@@ -1,0 +1,26 @@
+---
+layout: null
+---
+[
+{%- assign first = true -%}
+{%- assign images = site.static_files | sort: "path" -%}
+{%- for file in images -%}
+  {%- assign path = file.path | remove_first: '/' -%}
+  {%- assign filename = '' -%}
+  {%- if path contains 'images/project-media/honda-gingerbread/breakdown/' -%}
+    {%- assign filename = path | remove_first: 'images/project-media/honda-gingerbread/breakdown/' -%}
+  {%- elsif path contains 'project-media/honda-gingerbread/breakdown/' -%}
+    {%- assign filename = path | remove_first: 'project-media/honda-gingerbread/breakdown/' -%}
+  {%- endif -%}
+  {%- assign ext = file.extname | downcase -%}
+  {%- if filename != '' -%}
+    {%- unless filename contains '/' -%}
+      {%- if ext == '.jpg' or ext == '.jpeg' or ext == '.png' or ext == '.webp' or ext == '.avif' or ext == '.gif' -%}
+        {%- unless first -%},{%- endunless -%}
+        {{- path | jsonify -}}
+        {%- assign first = false -%}
+      {%- endif -%}
+    {%- endunless -%}
+  {%- endif -%}
+{%- endfor -%}
+]

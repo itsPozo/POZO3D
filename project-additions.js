@@ -219,40 +219,68 @@
     }
   }
   if (id !== '9NYbGW') return;
-  const folder = 'images/project-media/9NYbGW/breakdown/';
+  // V18.2.10: support the actual deployed root folder and the original nested folder.
+  const folders = ['project-media/9NYbGW/breakdown/', 'images/project-media/9NYbGW/breakdown/'];
+  const knownNames = ['eyelets.png','eyes.png','hairVar_02.png','normal.png','skinUvs.png',
+    'skinUvs_02.png','underSKine.png','uvShirt.png','wipJerseys.png'];
+  const known = () => knownNames.map(name=>({name,folder:folders[0]}));
   const valid = name => typeof name === 'string' &&
     !/[\\/]/.test(name) && /\.(jpe?g|png|webp|avif|gif)$/i.test(name) &&
     !name.startsWith('.');
+  function fromPath(path) {
+    if (typeof path !== 'string') return null;
+    // Old manifests contained bare filenames from the originally documented folder.
+    if (valid(path)) return {name:path,folder:folders[1]};
+    for (const folder of folders) {
+      if (path.startsWith(folder) && valid(path.slice(folder.length))) {
+        return {name:path.slice(folder.length),folder};
+      }
+    }
+    return null;
+  }
   async function filenames() {
-    // Standard GitHub Pages/Jekyll generates this file on every build, with no API quota.
     try {
-      const response = await fetch('att-breakdown-manifest.json', {cache:'no-cache'});
+      const response = await fetch('att-breakdown-manifest.json?v=18.2.10', {cache:'no-cache'});
       if (!response.ok) throw Error('Manifest unavailable');
-      const names = await response.json();
-      if (!Array.isArray(names) || names.some(name => typeof name !== 'string')) throw Error('Invalid manifest');
-      return names.filter(valid);
+      const paths = await response.json();
+      if (!Array.isArray(paths)) throw Error('Invalid manifest');
+      const entries = paths.map(fromPath).filter(Boolean);
+      // Also handle the old, empty manifest while the new Pages build propagates.
+      return entries.length ? entries : known();
     } catch (_) {
-      // If Jekyll is disabled, use the public repository folder listing.
-      try {
-        const response = await fetch('https://api.github.com/repos/itsPozo/POZO3D/contents/'+folder.slice(0,-1)+'?ref=main',
-          {cache:'no-cache',headers:{Accept:'application/vnd.github+json'}});
-        if (!response.ok) return [];
-        const items = await response.json();
-        return Array.isArray(items) ? items.filter(f=>f.type==='file' && valid(f.name)).map(f=>f.name) : [];
-      } catch (_) { return []; }
+      // If Jekyll is disabled, check both public repo directories. No tokens required.
+      const listings = await Promise.all(folders.map(async folder => {
+        try {
+          const response = await fetch('https://api.github.com/repos/itsPozo/POZO3D/contents/'+folder.slice(0,-1)+'?ref=main',
+            {cache:'no-cache',headers:{Accept:'application/vnd.github+json'}});
+          if (!response.ok) return [];
+          const items = await response.json();
+          return Array.isArray(items) ? items.filter(f=>f.type==='file' && valid(f.name)).map(f=>({name:f.name,folder})) : [];
+        } catch (_) {return [];}
+      }));
+      const entries = listings.flat();
+      return entries.length ? entries : known();
     }
   }
-  const caption = name => name.replace(/\.[^.]+$/,'').replace(/^\d+[\s._-]*/,'').replace(/[_-]+/g,' ').trim();
+  const labels = {'eyelets.png':'Eyelets','eyes.png':'Eyes','hairVar_02.png':'Hair variation 02',
+    'normal.png':'Normal','skinUvs.png':'Skin UVs','skinUvs_02.png':'Skin UVs 02',
+    'underSKine.png':'Underskin','uvShirt.png':'Shirt UVs','wipJerseys.png':'Jerseys — WIP'};
+  const caption = name => labels[name] || name.replace(/\.[^.]+$/,'').replace(/^\d+[\s._-]*/,'').replace(/[_-]+/g,' ').trim();
   async function gallery() {
-    const names = [...new Set(await filenames())].sort((a,b)=>a.localeCompare(b,undefined,{numeric:true,sensitivity:'base'}));
-    // Do not display an empty section or placeholders for unuploaded work.
-    if (!names.length) return;
+    const entries = await filenames();
+    // Prefer the actual deployed folder when the same photo exists in both places.
+    const unique = new Map();
+    for (const entry of entries) {
+      if (!unique.has(entry.name) || entry.folder===folders[0]) unique.set(entry.name,entry);
+    }
+    const images = [...unique.values()].sort((a,b)=>a.name.localeCompare(b.name,undefined,{numeric:true,sensitivity:'base'}));
+    if (!images.length) return;
     const h = heading('PROJECT BREAKDOWN');
     const grid = node('div','project-gallery v141-breakdown');
     const source = body.querySelector(':scope > a.outline, :scope > .next-project');
     body.insertBefore(h,source || null);
     body.insertBefore(grid,source || null);
-    for (const [index,name] of names.entries()) {
+    for (const [index,{name,folder}] of images.entries()) {
       const label = caption(name) || 'Breakdown still '+(index+1);
       const src = folder+encodeURIComponent(name);
       const fig = node('figure');
