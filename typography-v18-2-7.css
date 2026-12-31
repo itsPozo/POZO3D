@@ -1,0 +1,146 @@
+/* POZO3D V18.2.7 — quieter, responsive typography.
+   Keep the artwork prominent and retain accessible small controls. */
+:root {
+  --type-page: clamp(36px, 4.2vw, 68px);
+  --type-section: clamp(28px, 3.15vw, 50px);
+  --type-project: clamp(23px, 2.15vw, 34px);
+  --type-subhead: clamp(22px, 2.3vw, 36px);
+  --type-card: clamp(16px, 1.35vw, 20px);
+  --type-body: clamp(16px, 1.1vw, 17px);
+}
+
+/* Landing hero: still a strong wordmark, without taking over the frame. */
+.home-page .hero-copy h1 {
+  font-size: clamp(52px, 6.5vw, 112px);
+  line-height: .91;
+  letter-spacing: -.065em;
+  margin: 20px 0 22px;
+}
+.home-page .hero-copy > p:not(.eyebrow) {
+  font-size: clamp(17px, 1.5vw, 23px);
+  line-height: 1.35;
+}
+
+/* Archive, home sections, and footer. */
+.archive h1 {
+  font-size: var(--type-page);
+  line-height: 1.03;
+  letter-spacing: -.05em;
+  margin-bottom: clamp(20px, 2vw, 30px);
+}
+.home-page .work h2,
+.home-page .about h2,
+footer h2 {
+  font-size: var(--type-section);
+  line-height: 1.03;
+  letter-spacing: -.05em;
+  margin-bottom: 22px;
+}
+footer h2 {
+  font-size: clamp(32px, 3.8vw, 58px);
+}
+.home-page .about-grid {
+  font-size: clamp(16px, 1.25vw, 19px);
+  line-height: 1.6;
+}
+.project .meta strong,
+.home-card .meta strong {
+  font-size: var(--type-card);
+  line-height: 1.25;
+  letter-spacing: -.025em;
+  overflow-wrap: anywhere;
+}
+.professional-archive-button {
+  font-size: clamp(14px, 1.1vw, 16px);
+}
+
+/* Project pages: keep the title below the art, with comfortable long-title wrapping. */
+.project-page h1,
+.project-page .project-title-strip h1,
+.project-page .hero-overlay h1,
+.project-page .hero-title {
+  font-size: var(--type-project);
+  line-height: 1.13;
+  letter-spacing: -.025em;
+  overflow-wrap: anywhere;
+}
+.project-page h2 {
+  font-size: var(--type-subhead);
+  line-height: 1.13;
+  letter-spacing: -.03em;
+  margin-top: 28px;
+  margin-bottom: 16px;
+}
+.project-page .detail-text {
+  font-size: var(--type-body);
+  line-height: 1.65;
+}
+.next-project,
+.next-project div {
+  font-size: clamp(20px, 2vw, 30px);
+  line-height: 1.15;
+}
+
+/* About: closely match the more restrained résumé hierarchy. */
+.resume-intro h1 {
+  font-size: var(--type-page);
+  line-height: 1.03;
+  letter-spacing: -.05em;
+  margin: 14px 0 20px;
+}
+.resume-lead {
+  font-size: clamp(17px, 1.3vw, 19px);
+  line-height: 1.65;
+}
+.resume-section h2 {
+  font-size: var(--type-subhead);
+  line-height: 1.12;
+  letter-spacing: -.035em;
+  margin-bottom: 22px;
+}
+.resume-section h3 {
+  font-size: clamp(16px, 1.2vw, 19px);
+  line-height: 1.35;
+}
+.about-page .recommendation-card blockquote p {
+  font-size: clamp(15px, 1.1vw, 16px);
+  line-height: 1.65;
+}
+
+/* Password-protected breakdowns and lightbox headings. */
+.breakdown-title {
+  font-size: clamp(32px, 4vw, 62px);
+  line-height: 1.08;
+  letter-spacing: -.045em;
+  overflow-wrap: anywhere;
+}
+.breakdown-copy {
+  font-size: var(--type-body);
+  line-height: 1.65;
+}
+.lock-title {
+  font-size: clamp(24px, 2.2vw, 32px);
+  line-height: 1.15;
+}
+dialog h2 {
+  font-size: clamp(24px, 2.5vw, 36px);
+  line-height: 1.15;
+}
+
+/* The existing mobile layout, tap targets, and small labels are unchanged. */
+@media (max-width: 700px) {
+  :root {
+    --type-page: clamp(34px, 8.5vw, 48px);
+    --type-section: clamp(28px, 6.5vw, 38px);
+    --type-project: clamp(22px, 5.5vw, 28px);
+    --type-subhead: clamp(23px, 5.5vw, 30px);
+    --type-card: 16px;
+    --type-body: 16px;
+  }
+  .home-page .hero-copy h1 {
+    font-size: clamp(52px, 11vw, 78px);
+  }
+  footer h2 {
+    font-size: clamp(30px, 7.5vw, 42px);
+  }
+}
